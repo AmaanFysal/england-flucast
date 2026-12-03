@@ -14,6 +14,8 @@ forecast.
 - [Track record](TRACK_RECORD.md): live forecasts scored against published data
 - [Backtest](reports/backtest.md): three past seasons
 - [Latest forecast chart](reports/forecast_latest.png)
+- [Paper](docs/paper/FluCast_Paper.pdf): system design and backtest results.
+  DOI: [10.5281/zenodo.24784293](https://doi.org/10.5281/zenodo.24784293)
 
 ## What is forecast
 
