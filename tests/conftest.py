@@ -1,3 +1,5 @@
+import copy
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -25,3 +27,14 @@ def synthetic_target(cfg):
         value = value * rng.lognormal(0, 0.1, len(weeks))
         frames.append(pd.DataFrame({"series_id": sid, "geography": geo, "age": age, "week": weeks, "value": value}))
     return pd.concat(frames, ignore_index=True)
+
+
+@pytest.fixture
+def tmp_cfg(cfg, tmp_path):
+    """Config whose data and output folders are inside a temporary directory."""
+    c = copy.deepcopy(cfg)
+    c["snapshot"]["raw_dir"] = str(tmp_path / "raw")
+    c["forecast"]["forecast_dir"] = str(tmp_path / "forecasts")
+    c["score"]["scores_dir"] = str(tmp_path / "scores")
+    c["score"]["track_record"] = str(tmp_path / "TRACK_RECORD.md")
+    return c

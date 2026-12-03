@@ -1,13 +1,11 @@
 """End to end: two weekly releases through snapshot, forecast and scoring, with a fake API."""
 
-import copy
 import json
 from datetime import UTC, datetime
 from urllib.parse import unquote
 
 import httpx
 import pandas as pd
-import pytest
 
 from flucast.fetch import take_snapshot
 from flucast.pipeline import load_forecasts, run_forecast, run_scoring
@@ -38,16 +36,6 @@ def fake_api(target: pd.DataFrame) -> httpx.Client:
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-@pytest.fixture
-def tmp_cfg(cfg, tmp_path):
-    c = copy.deepcopy(cfg)
-    c["snapshot"]["raw_dir"] = str(tmp_path / "raw")
-    c["forecast"]["forecast_dir"] = str(tmp_path / "forecasts")
-    c["score"]["scores_dir"] = str(tmp_path / "scores")
-    c["score"]["track_record"] = str(tmp_path / "TRACK_RECORD.md")
-    return c
-
-
 def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
     # Extend the synthetic data to this season.
     weeks = pd.date_range("2026-07-06", "2026-11-23", freq="7D")
@@ -72,7 +60,8 @@ def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
 
     take_snapshot(tmp_cfg, client=fake_api(release1), now=datetime(2026, 12, 3, 10, tzinfo=UTC))
     run_forecast(tmp_cfg, today=datetime(2026, 12, 3, 10, tzinfo=UTC))
-    assert run_forecast(tmp_cfg, today=datetime(2026, 12, 3, 11, tzinfo=UTC)) is None  # same data week
+    run_forecast(tmp_cfg, today=datetime(2026, 12, 3, 11, tzinfo=UTC))  # same data week: skipped
+    assert len(list((tmp_path / "forecasts").glob("*.csv"))) == 1
 
     r = take_snapshot(tmp_cfg, client=fake_api(release2), now=datetime(2026, 12, 3, 15, tzinfo=UTC))
     assert r.is_new

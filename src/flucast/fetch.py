@@ -11,8 +11,6 @@ Each page file is the exact response body, gzipped. The manifest records the URL
 the sha256 of the uncompressed bytes for every page.
 """
 
-from __future__ import annotations
-
 import gzip
 import hashlib
 import json
@@ -25,7 +23,7 @@ from urllib.parse import quote
 
 import httpx
 
-from flucast.config import load_config, repo_path
+from flucast.config import repo_path
 
 SNAPSHOT_FORMAT = "%Y-%m-%dT%H%M%SZ"
 
@@ -80,16 +78,18 @@ def fetch_pages(client: httpx.Client, url: str, retries: int) -> list[tuple[str,
 
 
 def _get(client: httpx.Client, url: str, retries: int) -> bytes:
-    for attempt in range(retries + 1):
+    for attempt in range(retries):
         try:
-            response = client.get(url)
-            response.raise_for_status()
-            return response.content
+            return _get_once(client, url)
         except httpx.HTTPError:
-            if attempt == retries:
-                raise
             time.sleep(2**attempt)
-    raise AssertionError("unreachable")
+    return _get_once(client, url)
+
+
+def _get_once(client: httpx.Client, url: str) -> bytes:
+    response = client.get(url)
+    response.raise_for_status()
+    return response.content
 
 
 def content_hash(pages_by_series: dict[str, list[bytes]]) -> str:
@@ -105,22 +105,20 @@ def content_hash(pages_by_series: dict[str, list[bytes]]) -> str:
     return digest.hexdigest()
 
 
-def list_snapshots(raw_dir: Path | None = None, cfg: dict | None = None) -> list[Path]:
-    raw_dir = raw_dir or repo_path((cfg or load_config())["snapshot"]["raw_dir"])
-    if not raw_dir.exists():
+def raw_dir(cfg: dict) -> Path:
+    return repo_path(cfg["snapshot"]["raw_dir"])
+
+
+def list_snapshots(cfg: dict) -> list[Path]:
+    """Snapshot folders, oldest first."""
+    d = raw_dir(cfg)
+    if not d.exists():
         return []
-    return sorted(p for p in raw_dir.iterdir() if (p / "manifest.json").exists())
+    return sorted(p for p in d.iterdir() if (p / "manifest.json").exists())
 
 
-def take_snapshot(
-    cfg: dict | None = None,
-    raw_dir: Path | None = None,
-    client: httpx.Client | None = None,
-    now: datetime | None = None,
-) -> SnapshotResult:
+def take_snapshot(cfg: dict, client: httpx.Client | None = None, now: datetime | None = None) -> SnapshotResult:
     """Fetch every configured series. Keeps the snapshot only if the data changed."""
-    cfg = cfg or load_config()
-    raw_dir = raw_dir or repo_path(cfg["snapshot"]["raw_dir"])
     now = now or datetime.now(UTC)
     snapshot_id = now.strftime(SNAPSHOT_FORMAT)
     client = client or httpx.Client(
@@ -128,7 +126,7 @@ def take_snapshot(
         headers={"User-Agent": "flucast (open-source flu forecasting project)"},
     )
 
-    tmp = raw_dir / f".tmp-{snapshot_id}"
+    tmp = raw_dir(cfg) / f".tmp-{snapshot_id}"
     if tmp.exists():
         shutil.rmtree(tmp)
     files, bodies = [], {}
@@ -159,7 +157,7 @@ def take_snapshot(
         "files": files,
     }
 
-    previous = list_snapshots(raw_dir)
+    previous = list_snapshots(cfg)
     if previous:
         prev_manifest = json.loads((previous[-1] / "manifest.json").read_text())
         if prev_manifest["content_sha256"] == manifest["content_sha256"]:
@@ -167,6 +165,6 @@ def take_snapshot(
             return SnapshotResult(previous[-1].name, previous[-1], is_new=False)
 
     (tmp / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    final = raw_dir / snapshot_id
+    final = raw_dir(cfg) / snapshot_id
     tmp.rename(final)
     return SnapshotResult(snapshot_id, final, is_new=True)

@@ -1,13 +1,9 @@
 """Data checks. Any failure raises DataCheckError listing every problem found."""
 
-from __future__ import annotations
-
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
-
-from flucast.config import load_config
 
 
 class DataCheckError(Exception):
@@ -16,15 +12,14 @@ class DataCheckError(Exception):
         super().__init__("Data checks failed:\n" + "\n".join(f"  - {p}" for p in problems))
 
 
-def check_raw(raw: pd.DataFrame, cfg: dict | None = None) -> None:
-    cfg = cfg or load_config()
+def check_raw(raw: pd.DataFrame, cfg: dict) -> None:
     problems = []
     key = ["geography", "metric", "age", "sex", "stratum", "week"]
     dupes = raw[raw.duplicated(key, keep=False)]
     labels = (
         dupes["geography"] + "|" + dupes["metric"] + "|" + dupes["age"] + "|" + dupes["week"].dt.strftime("%Y-%m-%d")
     )
-    unexpected = sorted(set(labels) - set(cfg["snapshot"].get("allowed_duplicates", [])))
+    unexpected = sorted(set(labels) - set(cfg["snapshot"]["allowed_duplicates"]))
     if unexpected:
         problems.append(f"duplicate records for the same series and week: {unexpected}")
     not_monday = (raw["week"].dt.day_of_week != 0).sum()
@@ -40,14 +35,13 @@ def check_raw(raw: pd.DataFrame, cfg: dict | None = None) -> None:
         raise DataCheckError(problems)
 
 
-def check_target(target: pd.DataFrame, fetched_at: datetime, cfg: dict | None = None, recent_weeks: int = 8) -> None:
+def check_target(target: pd.DataFrame, fetched_at: datetime, cfg: dict, recent_weeks: int = 8) -> None:
     """Checks on the forecast target. `fetched_at` is when the snapshot was taken.
 
     Regional series have long gaps in past summers (and West Midlands has almost no
     history before 2026), so continuity is only required for the most recent weeks,
     which the lag features need.
     """
-    cfg = cfg or load_config()
     problems = []
 
     expected = {f"England|{a}" for a in cfg["target"]["england_ages"]}

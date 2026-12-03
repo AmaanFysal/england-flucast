@@ -111,7 +111,7 @@ All settings are in [`config.toml`](config.toml).
 
 ```
 config.toml            all settings
-src/flucast/           fetch, data, checks, features, models, score, backtest, pipeline, plot
+src/flucast/           cli, fetch, data, checks, features, models, score, backtest, pipeline, plot
 tests/                 pytest suite
 notebooks/             exploration
 data/raw/              one folder per snapshot, raw API responses

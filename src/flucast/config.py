@@ -1,7 +1,5 @@
 """Load config.toml from the repository root."""
 
-from __future__ import annotations
-
 import tomllib
 from functools import cache
 from pathlib import Path

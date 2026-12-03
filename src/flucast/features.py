@@ -4,20 +4,19 @@ One row per (series, origin week, horizon). Everything is on the log scale:
 ly = log(rate + log_offset). The label is the change ly(origin + h weeks) - ly(origin).
 """
 
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 
 from flucast.data import season_of, season_week
 
-FEATURES = ["ly0", "d1", "d2", "d3", "d4w", "below_max8", "horizon", "sw_sin", "sw_cos", "sw", "series"]
+NUMERIC_FEATURES = ["ly0", "d1", "d2", "d3", "d4w", "below_max8", "horizon", "sw_sin", "sw_cos", "sw"]
+FEATURES = NUMERIC_FEATURES + ["series"]
 
 
 def complete_weeks(target: pd.DataFrame) -> pd.DataFrame:
     """Reindex each series to a full weekly grid. Missing weeks get NaN values."""
     out = []
-    for sid, g in target.groupby("series_id", sort=True):
+    for sid, g in target.groupby("series_id"):
         weeks = pd.date_range(g["week"].min(), g["week"].max(), freq="7D")
         full = g.set_index("week")[["value"]].reindex(weeks)
         full.index.name = "week"
@@ -67,6 +66,5 @@ def make_frame(target: pd.DataFrame, horizons: list[int], cfg: dict) -> pd.DataF
 def training_rows(frame: pd.DataFrame, cfg: dict) -> pd.DataFrame:
     """Rows with complete features and a known label, outside excluded seasons."""
     excluded = cfg["forecast"]["excluded_seasons"]
-    keep = frame.dropna(subset=[c for c in FEATURES if c != "series"] + ["y"])
-    keep = keep[~keep["origin_season"].isin(excluded) & ~keep["target_season"].isin(excluded)]
-    return keep
+    keep = frame.dropna(subset=NUMERIC_FEATURES + ["y"])
+    return keep[~keep["origin_season"].isin(excluded) & ~keep["target_season"].isin(excluded)]

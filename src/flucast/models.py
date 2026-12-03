@@ -6,16 +6,15 @@ live forecasts and backtests.
 Output columns: series_id, horizon, target_week, quantile, value.
 """
 
-from __future__ import annotations
-
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
-from flucast.data import season_of, season_week
-from flucast.features import FEATURES, complete_weeks, make_frame, training_rows
+from flucast.data import season_of, season_start, season_week
+from flucast.features import FEATURES, NUMERIC_FEATURES, complete_weeks, make_frame, training_rows
 
 OUTPUT_COLUMNS = ["series_id", "horizon", "target_week", "quantile", "value"]
+MIN_TRAINING_ROWS = 200
 
 
 def _rows(sid: str, origin: pd.Timestamp, h: int, quantiles, values) -> list[tuple]:
@@ -45,11 +44,10 @@ class NaiveModel:
         grid = complete_weeks(target[target["week"] <= origin])
         grid["ly"] = np.log(grid["value"] + off)
         grid["d"] = grid.groupby("series_id")["ly"].diff()
-        sw = season_week(grid["week"])
         usable = (
             grid["d"].notna()
-            & sw.between(lo, hi)
-            & ~pd.Series(season_of(grid["week"]), index=grid.index).isin(fc["excluded_seasons"])
+            & season_week(grid["week"]).between(lo, hi)
+            & ~season_of(grid["week"]).isin(fc["excluded_seasons"])
         )
         diffs = grid[usable]
         pooled = diffs["d"].to_numpy()
@@ -99,8 +97,8 @@ class SeasonalModel:
                 continue
             for h in horizons:
                 tw = origin + pd.Timedelta(weeks=h)
-                tw_season = season_of(tw)
-                tw_sw = int(season_week(pd.Series([tw])).iloc[0])
+                tw_season = tw.year - (tw.month < 7)
+                tw_sw = (tw - season_start(tw_season)).days // 7
                 past = g[(g["season"] < tw_season) & g["sw"].between(tw_sw - 1, tw_sw + 1)]
                 if past["season"].nunique() < 2:
                     continue
@@ -124,9 +122,8 @@ class LightGBMModel:
         fc = self.cfg["forecast"]
         frame = make_frame(target[target["week"] <= cutoff], fc["horizons"], self.cfg)
         train = training_rows(frame, self.cfg)
-        if len(train) < 200:
+        if len(train) < MIN_TRAINING_ROWS:
             raise ValueError(f"only {len(train)} training rows before {cutoff.date()}")
-        self.n_train = len(train)
         params = dict(self.cfg["lightgbm"])
         rounds = params.pop("num_boost_round")
         data = lgb.Dataset(train[FEATURES], train["y"], categorical_feature=["series"], free_raw_data=False)
@@ -135,12 +132,10 @@ class LightGBMModel:
             self.models[q] = lgb.train(p, data, num_boost_round=rounds)
 
     def predict(self, target: pd.DataFrame, origin: pd.Timestamp, horizons: list[int]) -> pd.DataFrame:
-        if not self.models:
-            raise RuntimeError("fit() must be called before predict()")
         fc = self.cfg["forecast"]
         off, qs = fc["log_offset"], fc["quantiles"]
         frame = make_frame(target[target["week"] <= origin], horizons, self.cfg)
-        x = frame[frame["week"] == origin].dropna(subset=[c for c in FEATURES if c != "series"])
+        x = frame[frame["week"] == origin].dropna(subset=NUMERIC_FEATURES)
         if x.empty:
             return pd.DataFrame(columns=OUTPUT_COLUMNS)
         preds = np.column_stack([self.models[q].predict(x[FEATURES]) for q in qs])
@@ -153,5 +148,5 @@ class LightGBMModel:
         return pd.DataFrame(rows, columns=OUTPUT_COLUMNS)
 
 
-def all_models(cfg: dict) -> list:
+def all_models(cfg: dict) -> list[NaiveModel | SeasonalModel | LightGBMModel]:
     return [NaiveModel(cfg), SeasonalModel(cfg), LightGBMModel(cfg)]

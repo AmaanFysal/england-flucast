@@ -1,0 +1,1 @@
+model,forecast_date,origin_week,series_id,horizon,target_week,observed,wis,log_wis,ae_median,cover_50,cover_90

@@ -6,14 +6,13 @@ which equals the interval-based definition of Bracher et al. (2021) when the
 quantile set is symmetric and includes the median. Lower is better.
 """
 
-from __future__ import annotations
-
 import numpy as np
 import pandas as pd
 
-# A forecast round is identified by its newest data week (origin_week); live rounds
-# also carry forecast_date. Backtests have only forecast_date (equal to the origin).
+# A live round is identified by its newest data week (origin_week) and forecast date.
+# Backtests have only forecast_date, which equals the origin.
 KEY = ["model", "forecast_date", "origin_week", "series_id", "horizon", "target_week"]
+SCORE_COLUMNS = ["observed", "wis", "log_wis", "ae_median", "cover_50", "cover_90"]
 
 
 def pinball(q: np.ndarray, value: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -21,61 +20,47 @@ def pinball(q: np.ndarray, value: np.ndarray, y: np.ndarray) -> np.ndarray:
 
 
 def score_forecasts(forecasts: pd.DataFrame, truth: pd.DataFrame) -> pd.DataFrame:
-    """Score each forecast (one row per key) against `truth` (series_id, week, value).
+    """Score each forecast against `truth` (series_id, week, value). Unobserved targets are dropped.
 
     Returns WIS on the natural and log(x + 1) scales, absolute error of the median
     and whether the 50% and 90% intervals contained the observed value.
     """
+    keys = [k for k in KEY if k in forecasts.columns]
     t = truth.rename(columns={"week": "target_week", "value": "observed"})[["series_id", "target_week", "observed"]]
-    df = forecasts.merge(t, on=["series_id", "target_week"], how="inner")
+    df = forecasts.merge(t, on=["series_id", "target_week"])
     if df.empty:
-        return pd.DataFrame(columns=KEY + ["observed", "wis", "log_wis", "ae_median", "cover_50", "cover_90"])
+        return pd.DataFrame(columns=keys + SCORE_COLUMNS)
+
     q, v, y = df["quantile"].to_numpy(), df["value"].to_numpy(), df["observed"].to_numpy()
-    df["pl"] = pinball(q, v, y)
-    df["pl_log"] = pinball(q, np.log1p(v), np.log1p(y))
+    df["pl"] = 2 * pinball(q, v, y)
+    df["pl_log"] = 2 * pinball(q, np.log1p(v), np.log1p(y))
+    out = df.groupby(keys).agg(observed=("observed", "first"), wis=("pl", "mean"), log_wis=("pl_log", "mean"))
 
-    def per_forecast(g: pd.DataFrame) -> pd.Series:
-        by_q = g.set_index("quantile")["value"]
-        obs = g["observed"].iloc[0]
-        n = len(g)
-        return pd.Series(
-            {
-                "observed": obs,
-                "wis": 2 * g["pl"].sum() / n,
-                "log_wis": 2 * g["pl_log"].sum() / n,
-                "ae_median": abs(obs - by_q[0.5]),
-                "cover_50": by_q[0.25] <= obs <= by_q[0.75],
-                "cover_90": by_q[0.05] <= obs <= by_q[0.95],
-            }
-        )
-
-    keys = [k for k in KEY if k in df.columns]
-    return df.groupby(keys, observed=True).apply(per_forecast, include_groups=False).reset_index()
+    by_q = df.set_index(keys + ["quantile"])["value"].unstack()
+    out["ae_median"] = (out["observed"] - by_q[0.5]).abs()
+    out["cover_50"] = out["observed"].between(by_q[0.25], by_q[0.75])
+    out["cover_90"] = out["observed"].between(by_q[0.05], by_q[0.95])
+    return out.reset_index()
 
 
 def summarise(scores: pd.DataFrame, by: list[str], baseline: str = "naive") -> pd.DataFrame:
     """Mean scores per group, with WIS relative to the baseline on matched forecasts.
 
-    Relative WIS only uses (series, origin, horizon) cases that the baseline also forecast,
-    so models are compared on identical targets. Below 1 means better than the baseline.
+    Only forecasts the baseline also made are included, so every model is compared on
+    identical targets. Relative WIS below 1 means better than the baseline.
     """
     match = [k for k in KEY if k != "model" and k in scores.columns]
-    base = scores[scores["model"] == baseline][match + ["wis", "log_wis"]].rename(
-        columns={"wis": "base_wis", "log_wis": "base_log_wis"}
-    )
-    m = scores.merge(base, on=match, how="inner")
-    out = m.groupby(by).agg(
+    base = scores.loc[scores["model"] == baseline, match + ["wis", "log_wis"]]
+    m = scores.merge(base, on=match, suffixes=("", "_base"))
+    g = m.groupby(by)
+    out = g.agg(
         n=("wis", "size"),
         wis=("wis", "mean"),
-        rel_wis=("wis", "sum"),
-        base_wis=("base_wis", "sum"),
         log_wis=("log_wis", "mean"),
-        rel_log_wis=("log_wis", "sum"),
-        base_log_wis=("base_log_wis", "sum"),
         ae_median=("ae_median", "mean"),
         cover_50=("cover_50", "mean"),
         cover_90=("cover_90", "mean"),
     )
-    out["rel_wis"] = out["rel_wis"] / out["base_wis"]
-    out["rel_log_wis"] = out["rel_log_wis"] / out["base_log_wis"]
-    return out.drop(columns=["base_wis", "base_log_wis"]).reset_index()
+    out.insert(2, "rel_wis", g["wis"].sum() / g["wis_base"].sum())
+    out.insert(4, "rel_log_wis", g["log_wis"].sum() / g["log_wis_base"].sum())
+    return out.reset_index()

@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import json
 from datetime import UTC, datetime
 
@@ -40,30 +41,28 @@ def make_client(value=1.0, report_count=None):
     return httpx.Client(transport=httpx.MockTransport(handler))
 
 
-def test_snapshot_saves_raw_pages_unchanged(cfg, tmp_path):
-    r = take_snapshot(cfg, tmp_path, make_client(), datetime(2026, 12, 3, 15, tzinfo=UTC))
+def test_snapshot_saves_raw_pages_unchanged(tmp_cfg):
+    r = take_snapshot(tmp_cfg, make_client(), datetime(2026, 12, 3, 15, tzinfo=UTC))
     assert r.is_new and r.snapshot_id == "2026-12-03T150000Z"
     manifest = json.loads((r.path / "manifest.json").read_text())
-    n_series = len(cfg["snapshot"]["metrics"]) * (1 + len(cfg["snapshot"]["regions"]))
+    n_series = len(tmp_cfg["snapshot"]["metrics"]) * (1 + len(tmp_cfg["snapshot"]["regions"]))
     assert len(manifest["files"]) == 2 * n_series
     f = manifest["files"][0]
     body = gzip.decompress((r.path / f["path"]).read_bytes())
     assert json.loads(body)["results"][0]["geography"] == "England"
-    import hashlib
-
     assert hashlib.sha256(body).hexdigest() == f["sha256"]
 
 
-def test_unchanged_data_does_not_create_a_snapshot(cfg, tmp_path):
-    take_snapshot(cfg, tmp_path, make_client(), datetime(2026, 12, 3, 15, tzinfo=UTC))
-    r = take_snapshot(cfg, tmp_path, make_client(), datetime(2026, 12, 3, 16, tzinfo=UTC))
+def test_unchanged_data_does_not_create_a_snapshot(tmp_cfg):
+    take_snapshot(tmp_cfg, make_client(), datetime(2026, 12, 3, 15, tzinfo=UTC))
+    r = take_snapshot(tmp_cfg, make_client(), datetime(2026, 12, 3, 16, tzinfo=UTC))
     assert not r.is_new
-    assert len(list_snapshots(tmp_path)) == 1
-    r = take_snapshot(cfg, tmp_path, make_client(value=2.0), datetime(2026, 12, 3, 17, tzinfo=UTC))
+    assert len(list_snapshots(tmp_cfg)) == 1
+    r = take_snapshot(tmp_cfg, make_client(value=2.0), datetime(2026, 12, 3, 17, tzinfo=UTC))
     assert r.is_new
-    assert len(list_snapshots(tmp_path)) == 2
+    assert len(list_snapshots(tmp_cfg)) == 2
 
 
-def test_row_count_mismatch_fails(cfg, tmp_path):
+def test_row_count_mismatch_fails(tmp_cfg):
     with pytest.raises(RuntimeError, match="API reported 5"):
-        take_snapshot(cfg, tmp_path, make_client(report_count=5), datetime(2026, 12, 3, tzinfo=UTC))
+        take_snapshot(tmp_cfg, make_client(report_count=5), datetime(2026, 12, 3, tzinfo=UTC))
