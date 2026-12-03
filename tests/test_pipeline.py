@@ -7,8 +7,10 @@ from urllib.parse import unquote
 import httpx
 import pandas as pd
 
+from flucast.features import complete_weeks, series_categories
 from flucast.fetch import take_snapshot
 from flucast.pipeline import load_forecasts, run_forecast, run_scoring
+from flucast.plot import plot_round
 
 
 def fake_api(target: pd.DataFrame) -> httpx.Client:
@@ -83,3 +85,21 @@ def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
     files = sorted(p.name for p in (tmp_path / "forecasts").glob("*.csv"))
     assert files == ["2026-12-03_data-2026-11-16.csv", "2026-12-03_data-2026-11-23.csv"]
     assert first["origin_week"].nunique() == 1
+
+
+def test_region_behind_is_skipped_not_fatal(tmp_cfg, synthetic_target, tmp_path):
+    # London has not reported the newest week; the other 17 series are still forecast.
+    release = synthetic_target[
+        ~((synthetic_target["series_id"] == "London|all") & (synthetic_target["week"] == "2026-06-29"))
+    ]
+    take_snapshot(tmp_cfg, client=fake_api(release), now=datetime(2026, 7, 2, 10, tzinfo=UTC))
+    run_forecast(tmp_cfg, today=datetime(2026, 7, 2, 10, tzinfo=UTC))
+
+    forecasts = load_forecasts(tmp_cfg)
+    assert forecasts["series_id"].nunique() == 17
+    assert "London|all" not in set(forecasts["series_id"])
+
+    # The chart still draws all 18 panels.
+    latest = forecasts[forecasts["model"] == "lightgbm"]
+    plot_round(complete_weeks(release), latest, series_categories(tmp_cfg), tmp_path / "chart.png")
+    assert (tmp_path / "chart.png").exists()

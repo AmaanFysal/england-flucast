@@ -44,15 +44,27 @@ def test_bad_values_fail(cfg):
 
 
 def test_target_checks_pass_on_complete_data(cfg, synthetic_target):
-    check_target(synthetic_target, datetime(2026, 7, 2), cfg)
+    assert check_target(synthetic_target, datetime(2026, 7, 2), cfg) == {}
 
 
-def test_target_checks_catch_problems(cfg, synthetic_target):
+def test_series_problems_skip_only_that_series(cfg, synthetic_target):
     t = synthetic_target[synthetic_target["series_id"] != "London|all"]
-    t = t[t["week"] != pd.Timestamp("2026-06-01")]
-    with pytest.raises(DataCheckError) as e:
-        check_target(t, datetime(2026, 9, 1), cfg)
-    text = str(e.value)
-    assert "missing series" in text
-    assert "days old" in text
-    assert "gap" in text
+    t = t[~((t["series_id"] == "North East|all") & (t["week"] == pd.Timestamp("2026-06-01")))]
+    t = t[~((t["series_id"] == "South West|all") & (t["week"] == pd.Timestamp("2026-06-29")))]
+    skipped = check_target(t, datetime(2026, 7, 2), cfg)
+    assert set(skipped) == {"London|all", "North East|all", "South West|all"}
+    assert "missing" in skipped["London|all"]
+    assert "gap" in skipped["North East|all"]
+    assert "latest week" in skipped["South West|all"]
+
+
+def test_too_many_series_problems_fail(cfg, synthetic_target):
+    regions = ["London|all", "North East|all", "North West|all", "South East|all"]
+    t = synthetic_target[~synthetic_target["series_id"].isin(regions)]
+    with pytest.raises(DataCheckError, match="4 series have problems"):
+        check_target(t, datetime(2026, 7, 2), cfg)
+
+
+def test_stale_release_fails(cfg, synthetic_target):
+    with pytest.raises(DataCheckError, match="days old"):
+        check_target(synthetic_target, datetime(2026, 9, 1), cfg)

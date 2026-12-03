@@ -1,7 +1,9 @@
 name: Weekly forecast
 
-# UKHSA publishes new data on Thursdays. Several tries cover a late release;
-# a run that finds no new data changes nothing.
+# UKHSA publishes new data on Thursdays. Several tries cover a late release.
+# The snapshot is committed on its own before anything else runs, so a failed check or
+# forecast never loses the release. Forecasting is skipped when the newest data week
+# already has a forecast, so a later run completes any round an earlier run left unfinished.
 on:
   schedule:
     - cron: "0 13 * * 4"
@@ -25,16 +27,19 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run pytest -q
-      - name: Snapshot, forecast, score
-        run: uv run flucast weekly
-      - name: Commit new snapshot, forecast and scores
+
+      - name: Snapshot
+        run: uv run flucast snapshot
+      - name: Commit snapshot
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data reports TRACK_RECORD.md
-          if git diff --cached --quiet; then
-            echo "No new data."
-            exit 0
-          fi
-          git commit -m "data: UKHSA release snapshot, forecast and scores ($(date -u +%Y-%m-%d))"
-          git push
+          bash .github/scripts/commit-and-push.sh "data: UKHSA release snapshot ($(date -u +%Y-%m-%d))" data/raw
+
+      - name: Forecast, chart and score
+        run: |
+          uv run flucast forecast
+          uv run flucast plot
+          uv run flucast score
+      - name: Commit forecast and scores
+        run: >-
+          bash .github/scripts/commit-and-push.sh "data: forecast and scores ($(date -u +%Y-%m-%d))"
+          data/forecasts data/scores reports TRACK_RECORD.md

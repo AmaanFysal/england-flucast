@@ -27,8 +27,11 @@ def main() -> None:
             r = take_snapshot(cfg)
             print(f"{'New' if r.is_new else 'Unchanged, kept'} snapshot {r.snapshot_id}")
         case "check":
-            snapshot_id, target = pipeline.checked_latest(cfg)
-            print(f"Snapshot {snapshot_id} passed all checks; newest week {target['week'].max().date()}")
+            release = pipeline.latest_release(cfg)
+            newest = release.target["week"].max().date()
+            print(f"Snapshot {release.snapshot_id} passed the release checks; newest week {newest}")
+            for sid, reason in release.skipped.items():
+                print(f"  not forecast this round: {sid} ({reason})")
         case "forecast":
             pipeline.run_forecast(cfg, force=args.force)
         case "score":

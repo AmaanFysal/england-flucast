@@ -1,9 +1,15 @@
-"""Data checks. Any failure raises DataCheckError listing every problem found."""
+"""Data checks.
+
+Problems with the release as a whole raise DataCheckError listing every problem found.
+Problems with a single series are returned by `check_target` so that series can be skipped.
+"""
 
 from datetime import datetime
 
 import numpy as np
 import pandas as pd
+
+from flucast.features import series_categories
 
 
 class DataCheckError(Exception):
@@ -35,28 +41,22 @@ def check_raw(raw: pd.DataFrame, cfg: dict) -> None:
         raise DataCheckError(problems)
 
 
-def check_target(target: pd.DataFrame, fetched_at: datetime, cfg: dict, recent_weeks: int = 8) -> None:
+def check_target(target: pd.DataFrame, fetched_at: datetime, cfg: dict, recent_weeks: int = 8) -> dict[str, str]:
     """Checks on the forecast target. `fetched_at` is when the snapshot was taken.
+
+    A problem with the release as a whole raises DataCheckError. A problem with a single
+    series (missing from the release, behind the newest week, or a gap in recent weeks) is
+    returned as {series_id: reason}; those series are not forecast this round, so one
+    region's gap does not stop the others. If more than `max_skipped_series` series have
+    problems, the release is treated as incomplete and the check fails.
 
     Regional series have long gaps in past summers (and West Midlands has almost no
     history before 2026), so continuity is only required for the most recent weeks,
     which the lag features need.
     """
     problems = []
-
-    expected = {f"England|{a}" for a in cfg["target"]["england_ages"]}
-    expected |= {f"{r}|all" for r in cfg["snapshot"]["regions"]}
-    missing = expected - set(target["series_id"])
-    if missing:
-        problems.append(f"missing series: {sorted(missing)}")
-
-    if target["value"].isna().any():
-        bad = target[target["value"].isna()]
-        problems.append(f"{len(bad)} missing target values, e.g. {bad.iloc[0].to_dict()}")
-
-    latest = target.groupby("series_id")["week"].max()
-    if latest.nunique() > 1:
-        problems.append(f"series end on different weeks: {latest.value_counts().to_dict()}")
+    present = set(target["series_id"])
+    skipped = {sid: "missing from the release" for sid in series_categories(cfg) if sid not in present}
 
     newest = target["week"].max()
     age_days = (pd.Timestamp(fetched_at.date()) - newest).days
@@ -64,10 +64,21 @@ def check_target(target: pd.DataFrame, fetched_at: datetime, cfg: dict, recent_w
         problems.append(f"newest data week {newest.date()} is {age_days} days old at fetch time")
 
     cutoff = newest - pd.Timedelta(weeks=recent_weeks)
-    for sid, g in target[target["week"] > cutoff].groupby("series_id"):
-        gaps = g["week"].diff().dropna()
-        if (gaps != pd.Timedelta(weeks=1)).any():
-            problems.append(f"{sid}: gap or repeat in weekly data within the last {recent_weeks} weeks")
+    for sid, g in target.groupby("series_id"):
+        reasons = []
+        if g["week"].max() < newest:
+            reasons.append(f"latest week is {g['week'].max().date()}, not {newest.date()}")
+        recent = g[g["week"] > cutoff]
+        if recent["value"].isna().any():
+            reasons.append(f"missing values within the last {recent_weeks} weeks")
+        if (recent["week"].diff().dropna() != pd.Timedelta(weeks=1)).any():
+            reasons.append(f"gap or repeat in weekly data within the last {recent_weeks} weeks")
+        if reasons:
+            skipped[sid] = "; ".join(reasons)
 
+    limit = cfg["snapshot"]["max_skipped_series"]
+    if len(skipped) > limit:
+        problems.append(f"{len(skipped)} series have problems (more than {limit} allowed): {skipped}")
     if problems:
         raise DataCheckError(problems)
+    return skipped

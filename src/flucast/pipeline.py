@@ -1,6 +1,7 @@
 """Live weekly pipeline: snapshot, check, forecast, score, track record."""
 
 import json
+from dataclasses import dataclass
 from datetime import UTC, datetime
 
 import pandas as pd
@@ -29,7 +30,14 @@ FORECAST_COLUMNS = [
 PLOT_PATH = "reports/forecast_latest.png"
 
 
-def checked_latest(cfg: dict) -> tuple[str, pd.DataFrame]:
+@dataclass(frozen=True)
+class Release:
+    snapshot_id: str
+    target: pd.DataFrame
+    skipped: dict[str, str]  # series_id -> reason it is not forecast this round
+
+
+def latest_release(cfg: dict) -> Release:
     """Target series from the newest snapshot, after running every data check."""
     snapshots = list_snapshots(cfg)
     if not snapshots:
@@ -39,8 +47,14 @@ def checked_latest(cfg: dict) -> tuple[str, pd.DataFrame]:
     check_raw(raw, cfg)
     target = target_series(raw, cfg)
     fetched_at = datetime.fromisoformat(json.loads((path / "manifest.json").read_text())["fetched_at"])
-    check_target(target, fetched_at, cfg)
-    return path.name, target
+    skipped = check_target(target, fetched_at, cfg)
+    return Release(path.name, target, skipped)
+
+
+def checked_latest(cfg: dict) -> tuple[str, pd.DataFrame]:
+    """Snapshot id and target series from the newest snapshot, after running every data check."""
+    release = latest_release(cfg)
+    return release.snapshot_id, release.target
 
 
 def load_forecasts(cfg: dict) -> pd.DataFrame:
@@ -55,7 +69,8 @@ def load_forecasts(cfg: dict) -> pd.DataFrame:
 def run_forecast(cfg: dict, today: datetime | None = None, force: bool = False) -> None:
     """Forecast from the newest snapshot, unless this data week already has a forecast."""
     today = today or datetime.now(UTC)
-    snapshot_id, target = checked_latest(cfg)
+    release = latest_release(cfg)
+    snapshot_id, target = release.snapshot_id, release.target
     origin = target["week"].max()
     if not force and (load_forecasts(cfg)["origin_week"] == origin).any():
         print(f"Data week {origin.date()} already forecast; nothing to do.")
@@ -66,7 +81,11 @@ def run_forecast(cfg: dict, today: datetime | None = None, force: bool = False) 
     for m in all_models(cfg):
         m.fit(target, origin)
         frames.append(m.predict(target, origin, fc["horizons"]).assign(model=m.name))
-    out = pd.concat(frames, ignore_index=True).assign(
+    for sid, reason in release.skipped.items():
+        print(f"Not forecast this round: {sid} ({reason})")
+    out = pd.concat(frames, ignore_index=True)
+    # Training still uses a skipped series' history; only its forecasts are dropped.
+    out = out[~out["series_id"].isin(release.skipped)].assign(
         forecast_date=today.date().isoformat(),
         model_version=fc["model_version"],
         data_snapshot=snapshot_id,
@@ -146,12 +165,13 @@ def track_record_text(forecasts: pd.DataFrame, scores: dict[str, pd.DataFrame]) 
 
 
 def run_weekly(cfg: dict) -> None:
-    """Snapshot; if UKHSA published new data, forecast, chart and score."""
+    """Snapshot, then forecast, chart and score.
+
+    Forecasting does nothing if the newest data week already has a forecast, so this is
+    safe to run repeatedly, and a run that failed after its snapshot is completed by the next.
+    """
     result = take_snapshot(cfg)
-    if not result.is_new:
-        print(f"No new data since snapshot {result.snapshot_id}.")
-        return
-    print(f"New snapshot {result.snapshot_id}")
+    print(f"{'New' if result.is_new else 'No new data since'} snapshot {result.snapshot_id}")
     run_forecast(cfg)
     run_plot(cfg)
     print(run_scoring(cfg))

@@ -25,16 +25,18 @@ def plot_round(target: pd.DataFrame, forecast: pd.DataFrame, series: list[str], 
     for ax, sid in zip(axes.flat, series, strict=True):
         obs = target[(target["series_id"] == sid) & (target["week"] >= start)]
         f = forecast[forecast["series_id"] == sid].pivot(index="target_week", columns="quantile", values="value")
-        # Start the fan at the last observed value so it joins the data.
-        f.loc[origin] = obs.loc[obs["week"] == origin, "value"].iloc[0]
-        f = f.sort_index()
-        ax.fill_between(f.index, f[0.05], f[0.95], color=BLUE, alpha=0.15, linewidth=0)
-        ax.fill_between(f.index, f[0.25], f[0.75], color=BLUE, alpha=0.30, linewidth=0)
-        ax.plot(f.index, f[0.5], color=BLUE, linewidth=2)
+        if not f.empty:
+            # Start the fan at the last observed value so it joins the data.
+            f.loc[origin] = obs.loc[obs["week"] == origin, "value"].iloc[0]
+            f = f.sort_index()
+            ax.fill_between(f.index, f[0.05], f[0.95], color=BLUE, alpha=0.15, linewidth=0)
+            ax.fill_between(f.index, f[0.25], f[0.75], color=BLUE, alpha=0.30, linewidth=0)
+            ax.plot(f.index, f[0.5], color=BLUE, linewidth=2)
         ax.plot(obs["week"], obs["value"], color=INK, linewidth=2, marker="o", markersize=3)
 
         geo, age = sid.split("|")
-        ax.set_title(f"{geo}, {'all ages' if age == 'all' else 'age ' + age}", fontsize=10, color=INK, loc="left")
+        title = f"{geo}, {'all ages' if age == 'all' else 'age ' + age}"
+        ax.set_title(title + ("" if not f.empty else " (not forecast this week)"), fontsize=10, color=INK, loc="left")
         ax.grid(axis="y", color=GRID, linewidth=0.8)
         ax.set_axisbelow(True)
         ax.set_ylim(bottom=0)

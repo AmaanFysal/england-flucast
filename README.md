@@ -83,14 +83,18 @@ real-time accuracy will be lower. Full tables: [reports/backtest.md](reports/bac
 
 `.github/workflows/weekly.yml` runs on Thursday afternoons (with retries into Friday morning):
 
-1. `flucast weekly` fetches every configured series and stores it unchanged (gzipped, with a
-   sha256 per page). If nothing changed since the last snapshot, it stops.
-2. Data checks run and fail the job on any problem: missing series, duplicates, non-Monday
-   weeks, negative values, gaps in recent weeks, stale data, or a row count that differs from
-   the API's own count.
-3. All three models are refitted and forecast from the newest data week.
+1. `flucast snapshot` fetches every configured series and stores it unchanged (gzipped, with a
+   sha256 per page), unless nothing changed since the last snapshot. A new snapshot is
+   committed straight away, so a later failure never loses a release.
+2. Data checks run. A problem with the release as a whole fails the job: duplicates, non-Monday
+   weeks, negative values, stale data, a row count that differs from the API's own count, or
+   more than 3 series with problems. A problem with one series (missing, behind the newest
+   week, or a gap in recent weeks) leaves that series out of the week's forecast.
+3. All three models are refitted and forecast from the newest data week. If that week already
+   has a forecast, nothing is done, so a later run finishes any round an earlier run left.
 4. Past forecasts are scored and `TRACK_RECORD.md` is rewritten.
-5. The job commits the snapshot, forecast, chart and scores.
+5. The job commits the forecast, chart and scores. Pushes rebase onto any newer commits and
+   retry.
 
 ## Running locally
 
@@ -99,7 +103,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 uv run flucast snapshot     # fetch and store a snapshot (skipped if unchanged)
-uv run flucast check        # data checks on the newest snapshot
+uv run flucast check        # data checks on the newest snapshot, lists skipped series
 uv run flucast forecast     # forecast from the newest snapshot
 uv run flucast score        # score live forecasts, rewrite TRACK_RECORD.md
 uv run flucast plot         # reports/forecast_latest.png

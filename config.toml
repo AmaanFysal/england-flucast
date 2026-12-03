@@ -30,6 +30,10 @@ regions = [
 ]
 # Fail if the newest data week starts more than this many days before the fetch.
 max_data_age_days = 21
+# A series with its own problem (missing, behind the newest week, or a recent gap) is left
+# out of that week's forecast. More than this many such series means the release is
+# incomplete, and the run fails so a later run can retry.
+max_skipped_series = 3
 # Known upstream problems that the checks tolerate. Anything not listed still fails.
 # Format: "geography|metric|age|week". Found 2026-12-03: the API returns two ICU/HDU
 # values (0.40 and 0.51) for England, week of 2018-01-01.
