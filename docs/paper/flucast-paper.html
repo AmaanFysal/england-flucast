@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FluCast paper</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 10pt; line-height: 1.28; }
+  .journal { font-size: 8.5pt; font-style: italic; border-bottom: 0.6pt solid #000; padding-bottom: 1.5mm; display: flex; justify-content: space-between; }
+  h1.title { font-size: 17pt; font-weight: bold; text-align: center; margin: 7mm 6mm 3mm; line-height: 1.2; }
+  .authors { text-align: center; font-size: 11pt; font-weight: bold; margin: 0; }
+  .affil { text-align: center; font-size: 9.5pt; font-style: italic; margin: 1mm 0 5mm; }
+  .abstract { font-size: 9.5pt; text-align: justify; margin: 0 4mm; }
+  .abstract b { font-style: italic; }
+  .keywords { font-size: 9.5pt; margin: 2mm 4mm 4mm; }
+  hr.rule { border: 0; border-top: 0.6pt solid #000; margin: 0 0 4mm; }
+  .cols { column-count: 2; column-gap: 6mm; text-align: justify; hyphens: auto; }
+  .cols p { margin: 0 0 2mm; text-indent: 4mm; }
+  .cols p.ni { text-indent: 0; }
+  h2 { font-size: 10pt; font-weight: bold; text-transform: uppercase; margin: 4mm 0 1.8mm; break-after: avoid; }
+  h3 { font-size: 10pt; font-weight: bold; font-style: italic; margin: 3mm 0 1.4mm; break-after: avoid; }
+  ul { margin: 0 0 2mm; padding-left: 5mm; }
+  li { margin-bottom: 0.8mm; }
+  code { font-family: "Courier New", monospace; font-size: 8.8pt; }
+  figure { margin: 2mm 0 3.5mm; break-inside: avoid; text-align: center; }
+  figure.wide { column-span: all; margin: 3mm 0 4mm; }
+  figcaption { font-size: 8.8pt; text-align: justify; margin-top: 1.5mm; text-indent: 0; }
+  figcaption b { font-weight: bold; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figure img { display: block; margin: 0 auto; border: 0.5pt solid #999; }
+  .tcap { font-size: 8.8pt; text-align: center; margin: 2.5mm 0 1.2mm; break-after: avoid; text-indent: 0; }
+  .tcap b { font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.4pt; line-height: 1.2; margin-bottom: 3mm; break-inside: avoid; text-align: left; }
+  th, td { padding: 0.9mm 1.2mm; vertical-align: top; }
+  td.n, th.n { text-align: right; }
+  thead th { border-top: 0.8pt solid #000; border-bottom: 0.5pt solid #000; font-weight: bold; }
+  tbody tr:last-child td { border-bottom: 0.8pt solid #000; }
+  tr.sep td { border-top: 0.4pt solid #000; }
+  .tw { column-span: all; break-inside: avoid; }
+  .tw table { width: 82%; margin-left: auto; margin-right: auto; }
+  .refs { font-size: 8.6pt; text-align: left; hyphens: manual; }
+  .refs a { color: #000; text-decoration: none; hyphens: none; overflow-wrap: anywhere; }
+  .refs ol { padding-left: 5mm; margin: 0; }
+  .refs li { margin-bottom: 1mm; }
+  .eq { hyphens: none; text-align: center; font-style: italic; margin: 1.5mm 0 2mm; text-indent: 0; }
+</style>
+</head>
+<body>
+
+<div class="journal"><span></span><span>December 2026</span></div>
+
+<h1 class="title">FluCast: Weekly Probabilistic Forecasts of Influenza Hospital Admissions in England, Scored Against First-Published Data</h1>
+<p class="authors">Amaan Fysal</p>
+<p class="affil">Independent researcher, United Kingdom</p>
+
+<div class="abstract"><b>Abstract</b> - The UK Health Security Agency (UKHSA) publishes the weekly influenza hospital admission rate for England every Thursday, but recent weeks are revised as late reports arrive and the public API keeps no record of earlier values. This paper describes FluCast, an open pipeline that stores every release as a dated, checksummed snapshot, checks it, and forecasts the admission rate 1 to 4 weeks ahead as nine quantiles for 18 series: England by age band and all ages, and the nine UKHSA regions. Three models are compared: a log-scale random walk, a seasonal climatology and a LightGBM quantile regression pooled across series and horizons. In a rolling-origin backtest over the 2023/24, 2024/25 and 2025/26 seasons, LightGBM's weighted interval score (WIS) relative to the random walk fell from 0.81 at one week ahead to 0.46 at four weeks, but its 90% intervals covered only 82% to 89% of outcomes. For England all ages at one week ahead the two models scored about the same (0.99). Season-timing features carried about half of the model's gain, which helped in typical seasons and hurt in 2025/26, the earliest peak on record. Every forecast is committed to a public repository before the data it targets is released.</div>
+<p class="keywords"><b><i>Keywords</i></b> - influenza, hospital admissions, probabilistic forecasting, quantile regression, LightGBM, weighted interval score, data revisions, England</p>
+<hr class="rule">
+
+<div class="cols">
+
+<h2>1. Introduction</h2>
+<p>Seasonal influenza puts its heaviest load on hospitals over a few winter weeks, and the timing and height of the peak change from year to year. In England the 2022/23 season peaked at 18.1 admissions per 100,000 people in the week of 19 December, while 2023/24 peaked at 7.6 in late January. Bed and staff planning would benefit from forecasts of the next few weeks that state their uncertainty honestly.</p>
+<p>UKHSA publishes the relevant figures every Thursday on its data dashboard and through an open API [1]. The 2026/27 season started early: by the week of 16 November 2026 the all-ages admission rate was 8.98 per 100,000, higher than any earlier season at the same point, and A(H1N1)pdm09 was the dominant subtype [2], [3]. Two properties of the data shape any forecasting system built on it. First, the newest weeks are revised upwards as late hospital reports arrive, and the API returns only current values, so the value that was available at forecast time cannot be recovered later. Second, regional series are short and have long gaps.</p>
+<p>In the United States, the CDC FluSight challenge has collected and scored influenza forecasts in a common quantile format for over a decade [4], [5]. This work builds a small system of the same kind for England, for one forecaster, with three goals: keep a faithful record of what UKHSA published and when; produce calibrated quantile forecasts 1 to 4 weeks ahead; and score every forecast in public against both the first-published and the latest values. The contributions are an open-source pipeline [6], a backtest over three seasons, and a weekly forecasting process in which every forecast is committed in public before its target data is released.</p>
+
+<h2>2. Related Work</h2>
+<p>Reich <i>et al.</i> [4] compared 22 models over seven US influenza seasons and found that most of them beat a historical baseline. FluSight asks for 23 quantiles of weekly admissions 1 to 4 weeks ahead [5], and the hubverse tools [7] standardise that format. FluCast uses the same structure with nine quantiles. Forecasts are scored with the weighted interval score (WIS) of Bracher <i>et al.</i> [8], a proper scoring rule [9] that approximates the continuous ranked probability score. Bosse <i>et al.</i> [10] recommend also scoring on the log scale, so that series with high rates do not dominate the average; FluCast reports both.</p>
+<p>For England, Mellor <i>et al.</i> [11] forecast influenza admissions in English sub-regions with hierarchical generalised additive models that share information across regions. FluCast also shares information across series, but with a single gradient-boosted model. Quantile regression [12] fits a conditional quantile by minimising the pinball loss, and LightGBM [13] supports this objective directly. Gradient-boosted trees trained on many related series were among the most accurate methods in the M5 forecasting competition [14].</p>
+
+<h2>3. Data and System Design</h2>
+<h3>3.1 Overview</h3>
+<p>Fig. 1 shows the pipeline. A weekly job fetches every configured series from the UKHSA API and stores the raw responses as a dated snapshot. If the snapshot is identical to the previous one, the job stops. Otherwise data checks run, the target series are built, all three models are refitted and forecast, past forecasts are scored, and the snapshot, forecast, chart and scores are committed to the public repository. Every forecast row records the model version and the snapshot it came from, and all settings live in one configuration file.</p>
+
+</div>
+
+<figure class="wide">
+<svg viewBox="0 0 760 236" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="11">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#777"/></marker>
+  </defs>
+  <g stroke="#222" stroke-width="1" fill="#fff">
+    <rect x="8" y="28" width="96" height="56" rx="4"/>
+    <rect x="128" y="28" width="108" height="56" rx="4" fill="#e8eef8"/>
+    <rect x="260" y="28" width="100" height="56" rx="4" fill="#e8eef8"/>
+    <rect x="384" y="28" width="100" height="56" rx="4" fill="#e8eef8"/>
+    <rect x="508" y="18" width="112" height="76" rx="4" fill="#e8eef8"/>
+    <rect x="644" y="28" width="108" height="56" rx="4" fill="#f2f2f2"/>
+    <rect x="384" y="138" width="112" height="56" rx="4" fill="#e8eef8"/>
+    <rect x="520" y="138" width="100" height="56" rx="4" fill="#e8eef8"/>
+    <rect x="644" y="138" width="108" height="56" rx="4" fill="#f2f2f2"/>
+  </g>
+  <rect x="8" y="138" width="96" height="56" rx="4" fill="#fff" stroke="#777" stroke-dasharray="4 3"/>
+  <g text-anchor="middle" fill="#000">
+    <text x="56" y="48" font-weight="bold">UKHSA API</text>
+    <text x="56" y="63" font-size="9.5">3 metrics</text>
+    <text x="56" y="76" font-size="9.5">England + 9 regions</text>
+    <text x="182" y="48" font-weight="bold">Snapshot</text>
+    <text x="182" y="63" font-size="9.5">raw pages, gzip</text>
+    <text x="182" y="76" font-size="9.5">sha256 manifest</text>
+    <text x="310" y="48" font-weight="bold">Data checks</text>
+    <text x="310" y="63" font-size="9.5">duplicates, gaps,</text>
+    <text x="310" y="76" font-size="9.5">staleness, counts</text>
+    <text x="434" y="48" font-weight="bold">Target series</text>
+    <text x="434" y="63" font-size="9.5">18 weekly rates</text>
+    <text x="434" y="76" font-size="9.5">per 100,000</text>
+    <text x="564" y="36" font-weight="bold">Models</text>
+    <text x="564" y="52" font-size="9.5">naive (random walk)</text>
+    <text x="564" y="66" font-size="9.5">seasonal</text>
+    <text x="564" y="80" font-size="9.5">LightGBM quantile</text>
+    <text x="698" y="48" font-weight="bold">Forecast file</text>
+    <text x="698" y="63" font-size="9.5">9 quantiles, h = 1-4</text>
+    <text x="698" y="76" font-size="9.5">one CSV per round</text>
+    <text x="440" y="158" font-weight="bold">Truth</text>
+    <text x="440" y="173" font-size="9.5">first-published</text>
+    <text x="440" y="186" font-size="9.5">and latest values</text>
+    <text x="570" y="158" font-weight="bold">Scoring</text>
+    <text x="570" y="173" font-size="9.5">WIS, relative WIS,</text>
+    <text x="570" y="186" font-size="9.5">coverage</text>
+    <text x="698" y="158" font-weight="bold">Track record</text>
+    <text x="698" y="173" font-size="9.5">scores and chart</text>
+    <text x="698" y="186" font-size="9.5">committed to git</text>
+    <text x="56" y="161" font-size="9.5">unchanged</text>
+    <text x="56" y="175" font-size="9.5">since last run:</text>
+    <text x="56" y="189" font-size="9.5">stop</text>
+    <text x="380" y="226" font-size="9.5" fill="#444">weekly job on GitHub Actions: Thursday 13:00, 16:00 and 19:00 UTC, Friday 09:00 UTC; a round runs once per new data week</text>
+  </g>
+  <g stroke="#222" stroke-width="1" fill="none" marker-end="url(#a)">
+    <path d="M104,56 L126,56"/>
+    <path d="M236,56 L258,56"/>
+    <path d="M360,56 L382,56"/>
+    <path d="M484,56 L506,56"/>
+    <path d="M620,56 L642,56"/>
+    <path d="M690,84 L605,136"/>
+    <path d="M214,84 L214,166 L382,166"/>
+    <path d="M496,166 L518,166"/>
+    <path d="M620,166 L642,166"/>
+  </g>
+  <g stroke="#777" stroke-width="1" fill="none" stroke-dasharray="4 3" marker-end="url(#ag)">
+    <path d="M150,84 L80,136"/>
+  </g>
+  <text x="310" y="100" text-anchor="middle" font-size="9" fill="#b33">any failure stops the job</text>
+  <text x="222" y="126" font-size="9" fill="#222">every past snapshot</text>
+</svg>
+<figcaption><b>Fig. 1.</b> FluCast pipeline. Each Thursday release is stored unchanged before anything else runs. First-published values are rebuilt from the earliest snapshot that contains each week, so forecasts can be scored against what was known at the time as well as against revised values.</figcaption>
+</figure>
+
+<div class="cols">
+
+<h3>3.2 Data and Targets</h3>
+<p>The target is the metric <code>influenza_healthcare_hospitalAdmissionRateByWeek</code>: new hospital admissions with confirmed influenza per 100,000 people, for weeks starting on Monday. Age bands are published only for England, and regions only for all ages, so the 18 target series are England in eight age bands and all ages, and the nine UKHSA regions (Table 1). The ICU/HDU admission rate and test positivity are stored in every snapshot for later use, but v0 models use only admission history. Positivity was not forecast because regional positivity rests on small samples and UKHSA does not compute it below 50 tested samples [2].</p>
+
+<p class="tcap"><b>Table 1.</b> Target series in the snapshot of 3 December 2026 (newest week 16 November 2026)</p>
+<table>
+<thead><tr><th>Series</th><th>Starts</th><th class="n">Weeks</th><th class="n">Missing</th></tr></thead>
+<tbody>
+<tr><td>England, all ages</td><td>Jun 2015</td><td class="n">595</td><td class="n">1</td></tr>
+<tr><td>England, 8 age bands</td><td>Sep 2020</td><td class="n">321</td><td class="n">0</td></tr>
+<tr class="sep"><td>East of England</td><td>Sep 2020</td><td class="n">321</td><td class="n">19</td></tr>
+<tr><td>North West, South West</td><td>Sep 2020</td><td class="n">321</td><td class="n">20</td></tr>
+<tr><td>London</td><td>Sep 2020</td><td class="n">321</td><td class="n">23</td></tr>
+<tr><td>North East</td><td>Sep 2020</td><td class="n">321</td><td class="n">32</td></tr>
+<tr><td>South East</td><td>Sep 2020</td><td class="n">321</td><td class="n">47</td></tr>
+<tr><td>East Midlands</td><td>Sep 2020</td><td class="n">321</td><td class="n">88</td></tr>
+<tr><td>Yorkshire and Humber</td><td>Sep 2020</td><td class="n">321</td><td class="n">127</td></tr>
+<tr><td>West Midlands</td><td>Sep 2020</td><td class="n">321</td><td class="n">255</td></tr>
+</tbody>
+</table>
+
+<p>The snapshot holds 5,420 target values. Fig. 2 shows the England all-ages history by season. Seasons are taken to run from July to June, and the season week counts from the first Monday on or after 1 July. Peaks fell anywhere from early December (2025/26) to late March (2015/16) and ranged from 2.6 to 18.1 per 100,000. The 2020/21 and 2021/22 seasons had almost no influenza under COVID-19 measures (peaks of 0.05 and 1.15) and are excluded from training and from the baselines.</p>
+
+<figure>
+<img src="../images/fig_seasons.png" style="width:84mm" alt="England influenza admission rate by season">
+<figcaption><b>Fig. 2.</b> England, all ages, weekly admission rate by season from September to April. Grey: 2015/16 to 2025/26 without the two COVID-19 seasons. Blue: 2026/27 to the week of 16 November.</figcaption>
+</figure>
+
+<p>Fig. 3 shows how much data each series has. The England series are complete. Regional series begin in September 2020 and miss many weeks, mostly from May to September; West Midlands has only 66 of 321 weeks, most of them in the 2026/27 season. These gaps decided two parts of the design: the models are pooled across series so that short regional histories borrow strength from England, and continuity is checked only for the most recent weeks, which the lag features need.</p>
+
+<figure>
+<img src="../images/fig_coverage.png" style="width:78mm" alt="Share of weeks with data by series and season">
+<figcaption><b>Fig. 3.</b> Share of weeks with a value, by series and season (numbers shown where below 100%).</figcaption>
+</figure>
+
+<h3>3.3 Revisions and Snapshots</h3>
+<p>UKHSA states that the underlying hospital data are provisional and subject to retrospective updates [2]. Revisions are visible between releases: the week starting 9 November 2026 was first published at 4.68 per 100,000 and later shown at 5.03, an upward revision of 7.5%, and the week before moved from 3.76 to 3.79. Because the API keeps no vintages, FluCast stores each fetch as a snapshot directory named by its UTC timestamp. Raw API pages are saved gzipped with a fixed header time, and a manifest lists the SHA-256 hash of every page. A fetch whose content hash matches the previous snapshot is discarded, so the archive grows only when UKHSA publishes something new.</p>
+<p>The first-published value of a week is its value in the earliest snapshot that contains it. Weeks already present in the very first snapshot were published before archiving began, so no first-published value exists for them and they are scored only against latest values.</p>
+
+<h3>3.4 Data Checks</h3>
+<p>A forecast is only as good as its input, so the job fails, and no forecast is written, if any check fails. The checks were written from what the data actually showed during development:</p>
+<ul>
+<li>the number of rows fetched must match the count the API reports, since the API caps pages at 365 rows and returns them in no date order;</li>
+<li>no duplicate values for the same series and week, apart from one known upstream duplicate (England ICU/HDU, week of 1 January 2018, values 0.40 and 0.51) that is listed in the configuration;</li>
+<li>every week starts on a Monday, values are finite and non-negative, and positivity is at most 100%;</li>
+<li>all 18 series are present and end on the same week;</li>
+<li>the newest week is no more than 21 days old at fetch time;</li>
+<li>no gaps in the last eight weeks of any series.</li>
+</ul>
+
+<h3>3.5 Forecast Rounds</h3>
+<p>A round is identified by its origin, the newest data week, not by the day it runs. Horizon <i>h</i> is the week starting 7<i>h</i> days after the origin (Fig. 4). Data for a week ending on Sunday is released on the following Thursday, so the 1-week-ahead target has already ended when the forecast is made: it is a nowcast of a week not yet published. The forecast file is named by forecast date and origin, and a second run on the same data week does nothing.</p>
+
+<figure>
+<svg viewBox="0 0 380 150" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif" font-size="10">
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+  </defs>
+  <g stroke="#222" stroke-width="1">
+    <rect x="20" y="62" width="64" height="34" fill="#257de0" fill-opacity="0.85"/>
+    <rect x="88" y="62" width="64" height="34" fill="#e8eef8"/>
+    <rect x="156" y="62" width="64" height="34" fill="#e8eef8"/>
+    <rect x="224" y="62" width="64" height="34" fill="#e8eef8"/>
+    <rect x="292" y="62" width="64" height="34" fill="#e8eef8"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="52" y="83" fill="#fff" font-weight="bold">origin</text>
+    <text x="120" y="83">h = 1</text>
+    <text x="188" y="83">h = 2</text>
+    <text x="256" y="83">h = 3</text>
+    <text x="324" y="83">h = 4</text>
+    <text x="52" y="110" font-size="9">16-22 Nov</text>
+    <text x="120" y="110" font-size="9">23-29 Nov</text>
+    <text x="188" y="110" font-size="9">30 Nov-6 Dec</text>
+    <text x="256" y="110" font-size="9">7-13 Dec</text>
+    <text x="324" y="110" font-size="9">14-20 Dec</text>
+    <text x="188" y="140" font-size="9" fill="#444">weeks start on Monday; each is published on the Thursday after it ends</text>
+  </g>
+  <path d="M115,62 L115,70" stroke="#777" stroke-width="1.3"/>
+  <path d="M183,62 L183,70" stroke="#b33" stroke-width="1.6"/>
+  <text x="115" y="22" text-anchor="middle" font-size="9">Thu 26 Nov:</text>
+  <text x="115" y="33" text-anchor="middle" font-size="9">origin week released</text>
+  <path d="M115,37 L115,60" stroke="#777" fill="none" marker-end="url(#b)"/>
+  <text x="228" y="22" text-anchor="middle" font-size="9" fill="#b33">Thu 3 Dec: forecast made,</text>
+  <text x="228" y="33" text-anchor="middle" font-size="9" fill="#b33">then h = 1 is released</text>
+  <path d="M200,37 L184,60" stroke="#b33" fill="none" marker-end="url(#b)"/>
+</svg>
+<figcaption><b>Fig. 4.</b> Timing of the forecast round made on 3 December 2026. The forecast uses data to the week of 16 November and covers the four following weeks. It was committed before the 3 December release that publishes the first target week.</figcaption>
+</figure>
+
+<h3>3.6 Models</h3>
+<p>All three models produce the quantiles <i>q</i> &isin; {0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.975} for each series and horizon, and each model sees only data up to the origin. Because rates span more than two orders of magnitude and influenza growth is multiplicative, the models work on</p>
+<p class="eq">&#8467;<sub>t</sub> = log(x<sub>t</sub> + 0.1),</p>
+<p class="ni">where <i>x<sub>t</sub></i> is the rate in week <i>t</i>. The offset of 0.1 handles the zero and near-zero values seen in summer and in the COVID-19 seasons.</p>
+<p><i>Naive.</i> A random walk on &#8467;. The in-season (season weeks 13 to 42, about October to April) weekly changes of the series are mirrored, so that the median stays at the last value, and <i>h</i> of them are summed in 5,000 bootstrap draws. Series with fewer than 20 past changes use the pooled changes of all series. This is the baseline that every other model must beat.</p>
+<p><i>Seasonal.</i> The empirical quantiles of past seasons' values at the target's season week, plus or minus one week. It needs at least two prior seasons, so before 2024/25 it covers only England all ages.</p>
+<p><i>LightGBM.</i> One gradient-boosted model per quantile, trained with the quantile (pinball) objective on the log change</p>
+<p class="eq">y<sub>t,h</sub> = &#8467;<sub>t+h</sub> &minus; &#8467;<sub>t</sub>,</p>
+<p class="ni">pooled across all 18 series and all four horizons, with the features in Table 2. The forecast is <i>x&#770;</i> = exp(&#8467;<sub>t</sub> + <i>y&#770;</i>) &minus; 0.1, clipped at zero. Quantile models fitted separately can cross, so each set of predictions is sorted. Training uses every origin with complete features and a known outcome, outside the two excluded seasons; for the model fitted on data to 16 November 2026 this was 14,355 rows from origins between August 2015 and November 2026. The model uses 300 boosting rounds, learning rate 0.03 and 15 leaves, and is refitted every week.</p>
+
+<p class="tcap"><b>Table 2.</b> LightGBM features (all on the log scale)</p>
+<table>
+<thead><tr><th>Feature</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>ly0</code></td><td>log rate at the origin</td></tr>
+<tr><td><code>d1</code>, <code>d2</code>, <code>d3</code></td><td>the last three weekly changes</td></tr>
+<tr><td><code>d4w</code></td><td>change over the last four weeks</td></tr>
+<tr><td><code>below_max8</code></td><td>distance below the 8-week maximum</td></tr>
+<tr><td><code>horizon</code></td><td>weeks ahead, 1 to 4</td></tr>
+<tr><td><code>sw</code>, <code>sw_sin</code>, <code>sw_cos</code></td><td>season week of the target week, raw and as sin/cos of 2&pi;&middot;sw/52</td></tr>
+<tr><td><code>series</code></td><td>series identifier (categorical, 18 levels)</td></tr>
+</tbody>
+</table>
+
+<p>The growth features describe the current wave, the distance below the recent maximum tells the model whether a peak has passed, and the season-week features let it learn the usual shape of a season. Because LightGBM needs four previous weeks and an 8-week window without gaps, it makes no forecast for a regional series with a recent gap; the naive model still does.</p>
+
+<h3>3.7 Reproducibility and Testing</h3>
+<p>LightGBM runs single-threaded in deterministic mode with a fixed seed, and the naive bootstrap uses the same seed, so the same snapshot and configuration give a byte-identical forecast file; the forecast of 3 December 2026 was regenerated and matched exactly. A test suite of 28 tests covers scoring, the data checks, the snapshot store and the pipeline. A leakage test multiplies every value after the origin by 100 and requires all three models to return identical forecasts, which proves that no model reads future data. The same model code serves the backtest and the live job.</p>
+
+<h2>4. Evaluation Method</h2>
+<p>The backtest is rolling-origin. For each of the 2023/24, 2024/25 and 2025/26 seasons, origins are the 30 Mondays from season week 13 to 42. At each origin every model is fitted on data up to that week, LightGBM is retrained, and forecasts are made 1 to 4 weeks ahead for all series with enough data. This gives about 1,450 LightGBM forecasts per horizon.</p>
+<p>The main score is WIS, computed from the pinball loss over the <i>K</i> = 9 quantiles:</p>
+<p class="eq">WIS = (2/K) &Sigma;<sub>k</sub> &rho;<sub>q<sub>k</sub></sub>(x &minus; x&#770;<sub>k</sub>), &nbsp; &rho;<sub>q</sub>(u) = u(q &minus; 1{u &lt; 0}),</p>
+<p class="ni">which equals the interval form of Bracher <i>et al.</i> [8] for a symmetric quantile set that includes the median. Lower is better. Relative WIS is the sum of a model's WIS divided by the sum of the naive model's WIS over exactly the same series, origins and horizons, so models that skip some forecasts are compared fairly. Relative log WIS applies the same ratio to WIS computed on log(<i>x</i> + 1) [10]. Calibration is measured by the coverage of the central 50% and 90% intervals.</p>
+<p>Forecasts made by the weekly job are scored twice: against the first-published value of each target week, which is what a user would have seen first, and against the latest value. The difference between the two scores measures the cost of revisions.</p>
+
+<h2>5. Results</h2>
+<h3>5.1 Overall Accuracy</h3>
+<p>Table 3 and Fig. 5 summarise the backtest over all series. LightGBM beat the naive model at every horizon, and the margin grew with horizon: relative WIS fell from 0.81 at one week to 0.46 at four weeks. The random walk cannot anticipate the seasonal rise and fall, and its error grows quickly with horizon, while a week ahead the last value is already a strong forecast. On the log scale the gains were smaller (0.91 to 0.67), which shows that much of the natural-scale gain comes from high-rate series and weeks near the peak.</p>
+<p>The seasonal model was far worse than naive at one week (1.97) and only beat it at three and four weeks. Its 90% intervals covered just 56% to 59% of outcomes: because peak timing varies so much (Fig. 2), past values at the same season week rarely bracket the current one.</p>
+
+
+<p class="tcap"><b>Table 3.</b> Backtest by model and horizon, all series, 2023/24 to 2025/26. Relative scores are against naive; "Rel. log" is relative WIS on log(x + 1). Nominal coverage is 0.50 and 0.90.</p>
+<table>
+<thead><tr><th>Model</th><th class="n">h</th><th class="n">Rel. WIS</th><th class="n">Rel. log</th><th class="n">50% cov.</th><th class="n">90% cov.</th></tr></thead>
+<tbody>
+<tr><td>LightGBM</td><td class="n">1</td><td class="n"><b>0.811</b></td><td class="n"><b>0.909</b></td><td class="n">0.410</td><td class="n">0.892</td></tr>
+<tr><td>LightGBM</td><td class="n">2</td><td class="n"><b>0.676</b></td><td class="n"><b>0.806</b></td><td class="n">0.429</td><td class="n">0.857</td></tr>
+<tr><td>LightGBM</td><td class="n">3</td><td class="n"><b>0.562</b></td><td class="n"><b>0.732</b></td><td class="n">0.454</td><td class="n">0.837</td></tr>
+<tr><td>LightGBM</td><td class="n">4</td><td class="n"><b>0.464</b></td><td class="n"><b>0.674</b></td><td class="n">0.459</td><td class="n">0.821</td></tr>
+<tr class="sep"><td>Naive</td><td class="n">1</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">0.574</td><td class="n">0.929</td></tr>
+<tr><td>Naive</td><td class="n">2</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">0.552</td><td class="n">0.940</td></tr>
+<tr><td>Naive</td><td class="n">3</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">0.522</td><td class="n">0.937</td></tr>
+<tr><td>Naive</td><td class="n">4</td><td class="n">1.000</td><td class="n">1.000</td><td class="n">0.475</td><td class="n">0.917</td></tr>
+<tr class="sep"><td>Seasonal</td><td class="n">1</td><td class="n">1.970</td><td class="n">2.750</td><td class="n">0.324</td><td class="n">0.562</td></tr>
+<tr><td>Seasonal</td><td class="n">2</td><td class="n">1.161</td><td class="n">1.856</td><td class="n">0.336</td><td class="n">0.570</td></tr>
+<tr><td>Seasonal</td><td class="n">3</td><td class="n">0.801</td><td class="n">1.414</td><td class="n">0.340</td><td class="n">0.578</td></tr>
+<tr><td>Seasonal</td><td class="n">4</td><td class="n">0.596</td><td class="n">1.115</td><td class="n">0.345</td><td class="n">0.585</td></tr>
+</tbody>
+</table>
+
+</div>
+
+<figure class="wide">
+<img src="../images/fig_backtest.png" style="width:172mm" alt="Relative WIS and coverage by horizon">
+<figcaption><b>Fig. 5.</b> Backtest over all 18 series. (a) WIS relative to the naive model; below 1 is better. (b) Share of outcomes inside the 50% and 90% intervals; dotted horizontal lines mark the nominal levels.</figcaption>
+</figure>
+
+<div class="cols">
+
+<p>LightGBM's intervals were too narrow. Its 90% intervals covered 89% of outcomes at one week but only 82% at four weeks, and its 50% intervals covered 41% to 46%. The naive intervals were close to nominal at 90% (92% to 94%). The gain in WIS therefore comes from better-placed medians, not from honest spread.</p>
+
+<h3>5.2 Seasons and Series</h3>
+<p>Results varied by season (Table 4). LightGBM did best in 2024/25, a large season with a late-December peak, and worst in 2025/26, whose peak in the week of 1 December was the earliest in the record. Fig. 6 shows what happened in 2025/26 for England all ages: one week ahead the model followed the rise but overshot the turn, and three weeks ahead it kept projecting growth after the peak had passed, with medians above 25 per 100,000 against an observed peak of 10.5. Its 90% coverage that season was 0.795.</p>
+
+<p class="tcap"><b>Table 4.</b> Results by season, all horizons (relative WIS against naive)</p>
+<table>
+<thead><tr><th>Season</th><th class="n">LightGBM</th><th class="n">90% cov.</th><th class="n">Seasonal</th></tr></thead>
+<tbody>
+<tr><td>2023/24</td><td class="n">0.542</td><td class="n">0.844</td><td class="n">0.869*</td></tr>
+<tr><td>2024/25</td><td class="n">0.447</td><td class="n">0.922</td><td class="n">0.715</td></tr>
+<tr><td>2025/26</td><td class="n">0.802</td><td class="n">0.795</td><td class="n">1.277</td></tr>
+</tbody>
+</table>
+<p class="ni" style="font-size:8.4pt;margin-top:-2mm">* England all ages only (120 forecasts), the only series with two prior seasons.</p>
+
+</div>
+
+<figure class="wide">
+<img src="../images/fig_backtest_example.png" style="width:172mm" alt="2025/26 backtest forecasts for England all ages">
+<figcaption><b>Fig. 6.</b> LightGBM backtest forecasts for England, all ages, in 2025/26, plotted at the target week. Black: observed rate. Blue: median with 50% and 90% intervals. (a) One week ahead. (b) Three weeks ahead.</figcaption>
+</figure>
+
+<div class="cols">
+
+<p>By group (Table 5), the England age bands gained most over naive and England all ages least. The all-ages series is the smoothest, so its random walk is hardest to beat: its relative WIS was 0.99 at one week, 0.82 at two, 0.69 at three and 0.57 at four. Among single series, 85+ (0.447), North East (0.504) and South West (0.546) improved most; 15-44 (0.829), East Midlands (0.824), London (0.798) and 05-14 (0.795) improved least. West Midlands had too little history to be backtested.</p>
+
+<p class="tcap"><b>Table 5.</b> LightGBM by series group, all horizons and seasons</p>
+<table>
+<thead><tr><th>Group</th><th class="n">Rel. WIS</th><th class="n">90% cov.</th></tr></thead>
+<tbody>
+<tr><td>England, age bands</td><td class="n">0.543</td><td class="n">0.868</td></tr>
+<tr><td>England, all ages</td><td class="n">0.708</td><td class="n">0.878</td></tr>
+<tr><td>Regions, all ages</td><td class="n">0.642</td><td class="n">0.830</td></tr>
+</tbody>
+</table>
+
+<h3>5.3 What the Model Uses</h3>
+<p>Fig. 7 shows the share of split gain by feature in the median model fitted on data to 16 November 2026. The three season-week features together carry about 48%, more than the current level (17.5%) and the four growth features combined (14.4%). The model has learned the usual seasonal shape and leans on it heavily. This explains both the gains at longer horizons and the 2025/26 result: when a season runs ahead of the usual calendar, the timing features pull the forecast towards a later peak.</p>
+
+<figure>
+<img src="../images/fig_importance.png" style="width:84mm" alt="Feature gain share">
+<figcaption><b>Fig. 7.</b> Share of total split gain by feature, LightGBM median model fitted on data to 16 November 2026. Blue: season-timing features.</figcaption>
+</figure>
+
+<h3>5.4 Example Forecast</h3>
+<p>Table 6 and Fig. 8 show the forecast made on 3 December 2026 from the snapshot taken at 10:10 UTC that day, with data to the week of 16 November. It was committed and pushed to the public repository before that day's UKHSA release. For England all ages the naive median was the last value, 8.98, while LightGBM forecast a continued rise to a median of 14.5 per 100,000 in the week of 14 December, with a 90% interval from 7.1 to 25.3. Fig. 8 shows six of the 18 series.</p>
+
+<p class="tcap"><b>Table 6.</b> Forecast from data to 16 November 2026, England all ages, LightGBM (per 100,000)</p>
+<table>
+<thead><tr><th>Week starting</th><th class="n">Median</th><th class="n">50% interval</th><th class="n">90% interval</th></tr></thead>
+<tbody>
+<tr><td>23 Nov 2026</td><td class="n">10.2</td><td class="n">9.3-11.8</td><td class="n">7.3-15.2</td></tr>
+<tr><td>30 Nov 2026</td><td class="n">11.2</td><td class="n">10.1-13.1</td><td class="n">7.3-17.1</td></tr>
+<tr><td>7 Dec 2026</td><td class="n">12.9</td><td class="n">11.1-13.7</td><td class="n">7.2-21.3</td></tr>
+<tr><td>14 Dec 2026</td><td class="n">14.5</td><td class="n">10.2-15.5</td><td class="n">7.1-25.3</td></tr>
+</tbody>
+</table>
+
+</div>
+
+<figure class="wide">
+<img src="../images/fig_live.png" style="width:172mm" alt="Forecasts from data to 16 November 2026 for six series">
+<figcaption><b>Fig. 8.</b> LightGBM forecasts made on 3 December 2026 from the week of 16 November 2026 (dotted line) for England all ages, ages 05-14 and 85+, London, North West and North East. Black: data in the snapshot. Blue: median with 50% and 90% intervals. Note the different vertical scales; the 85+ rate at the origin was 53 per 100,000.</figcaption>
+</figure>
+
+<div class="cols">
+
+<h2>6. Discussion</h2>
+<p>Three results stand out. First, the simplest forecast is hard to beat one week ahead for the national series. Most of LightGBM's value is at two to four weeks, where knowledge of the season's shape matters more than the last value.</p>
+<p>Second, that knowledge is also the main risk. Season timing carries half of the model's gain, and the model did worst in the one backtest season that peaked early. The 2026/27 season began earlier still: in mid-November 2026 the England rate was 8.98, higher than in any earlier season at that point. In seasons like these the growth features and the learned calendar disagree, and the backtest shows the calendar pulling forecasts towards a later peak.</p>
+<p>Third, the intervals are too narrow, especially at longer horizons. The pinball loss rewards sharp quantiles, and with only a few past seasons the model has seen few examples of the largest errors. The naive model, built from the full spread of past weekly changes, is better calibrated though less accurate.</p>
+<p>Several design choices followed directly from the data. Snapshots exist because recent weeks are revised, by 7.5% in one observed case, and the API keeps no history. Scoring against first-published values exists for the same reason. The model is pooled because 17 of the 18 series start in September 2020 and the regions have long gaps. The COVID-19 seasons are excluded because their near-zero rates would teach the model that winters can be flat. Scores are reported on the log scale as well, because the 85+ series runs at several times the rate of the others and would otherwise dominate the averages.</p>
+<p><i>Limitations.</i> The backtest uses the current, revised values both as inputs and as truth, so it overstates real-time accuracy; the size of this effect is measured by scoring the weekly forecasts against first-published values. The backtest covers three seasons, and results differed widely between them. The models use only admission history: positivity, ICU admissions, school holidays and weather are not used as features. West Midlands is forecast but cannot be backtested.</p>
+
+<h2>7. Conclusion</h2>
+<p>FluCast shows that a small, fully open system can produce weekly probabilistic forecasts of influenza admissions in England and keep an honest record of them. Storing every release as a checksummed snapshot preserves first-published values that the source does not keep. A pooled LightGBM quantile model beat a random walk by 19% to 54% in WIS over three backtest seasons, with the largest gains at longer horizons, but its intervals were too narrow and its reliance on season timing made it weakest in an early season. Future work is to rebuild as-published history from UKHSA's weekly surveillance files so that backtests use only values known at the time, to recalibrate the intervals, to add positivity, school-holiday and weather features, and to forecast the probability that the peak has passed. All forecasts, snapshots and scores are kept in the public repository [6].</p>
+
+<h2>References</h2>
+<div class="refs">
+<ol>
+<li>UK Health Security Agency, "UKHSA data dashboard: getting started with the API." [Online]. Available: <a href="https://ukhsa-dashboard.data.gov.uk/access-our-data/getting-started">https://ukhsa-dashboard.data.gov.uk/access-our-data/getting-started</a></li>
+<li>UK Health Security Agency, "National flu and COVID-19 surveillance report: 26 November 2026 (week 48)," 2026. [Online]. Available: <a href="https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season">https://www.gov.uk/government/statistics/national-flu-and-covid-19-surveillance-reports-2026-to-2027-season</a></li>
+<li>UK Health Security Agency, "Are we seeing an early flu season? What we know so far about this year's strains," <i>UKHSA blog</i>, 8 Oct. 2026. [Online]. Available: <a href="https://ukhsa.blog.gov.uk/2026/10/08/are-we-seeing-an-early-flu-season-what-we-know-so-far-about-this-years-strains/">https://ukhsa.blog.gov.uk/2026/10/08/are-we-seeing-an-early-flu-season-what-we-know-so-far-about-this-years-strains/</a></li>
+<li>N. G. Reich <i>et al.</i>, "A collaborative multiyear, multimodel assessment of seasonal influenza forecasting in the United States," <i>Proc. Natl. Acad. Sci. USA</i>, vol. 116, no. 8, pp. 3146-3154, 2019.</li>
+<li>Centers for Disease Control and Prevention, "FluSight forecast hub." [Online]. Available: <a href="https://github.com/cdcepi/FluSight-forecast-hub">https://github.com/cdcepi/FluSight-forecast-hub</a></li>
+<li>A. Fysal, "FluCast: source code, forecasts and track record," 2026. [Online]. Available: <a href="https://github.com/AmaanFysal/england-flucast">https://github.com/AmaanFysal/england-flucast</a></li>
+<li>The Hubverse, "Hubverse documentation." [Online]. Available: <a href="https://hubverse.io">https://hubverse.io</a></li>
+<li>J. Bracher, E. L. Ray, T. Gneiting and N. G. Reich, "Evaluating epidemic forecasts in an interval format," <i>PLoS Comput. Biol.</i>, vol. 17, no. 2, e1008618, 2021.</li>
+<li>T. Gneiting and A. E. Raftery, "Strictly proper scoring rules, prediction, and estimation," <i>J. Amer. Statist. Assoc.</i>, vol. 102, no. 477, pp. 359-378, 2007.</li>
+<li>N. I. Bosse <i>et al.</i>, "Scoring epidemiological forecasts on transformed scales," <i>PLoS Comput. Biol.</i>, vol. 19, no. 8, e1011393, 2023.</li>
+<li>J. Mellor <i>et al.</i>, "Forecasting influenza hospital admissions within English sub-regions using hierarchical generalised additive models," <i>Commun. Med.</i>, vol. 3, 190, 2023. <a href="https://doi.org/10.1038/s43856-023-00424-4">https://doi.org/10.1038/s43856-023-00424-4</a></li>
+<li>R. Koenker and G. Bassett, "Regression quantiles," <i>Econometrica</i>, vol. 46, no. 1, pp. 33-50, 1978.</li>
+<li>G. Ke <i>et al.</i>, "LightGBM: A highly efficient gradient boosting decision tree," in <i>Proc. NeurIPS</i>, 2017.</li>
+<li>S. Makridakis, E. Spiliotis and V. Assimakopoulos, "M5 accuracy competition: Results, findings, and conclusions," <i>Int. J. Forecast.</i>, vol. 38, no. 4, pp. 1346-1364, 2022.</li>
+</ol>
+</div>
+
+</div>
+</body>
+</html>
