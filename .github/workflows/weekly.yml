@@ -1,0 +1,40 @@
+name: Weekly forecast
+
+# UKHSA publishes new data on Thursdays. Several tries cover a late release;
+# a run that finds no new data changes nothing.
+on:
+  schedule:
+    - cron: "0 13 * * 4"
+    - cron: "0 16 * * 4"
+    - cron: "0 19 * * 4"
+    - cron: "0 9 * * 5"
+  workflow_dispatch:
+
+concurrency:
+  group: weekly-forecast
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest -q
+      - name: Snapshot, forecast, score
+        run: uv run flucast weekly
+      - name: Commit new snapshot, forecast and scores
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data reports TRACK_RECORD.md
+          if git diff --cached --quiet; then
+            echo "No new data."
+            exit 0
+          fi
+          git commit -m "data: UKHSA release snapshot, forecast and scores ($(date -u +%Y-%m-%d))"
+          git push

@@ -1,0 +1,82 @@
+# FluCast configuration. The single source of settings for fetching, modelling and scoring.
+
+[api]
+base_url = "https://api.ukhsa-dashboard.data.gov.uk"
+topic_path = "themes/infectious_disease/sub_themes/respiratory/topics/Influenza"
+# The API silently caps pages at 365 rows (checked 2026-12-03).
+page_size = 365
+timeout_seconds = 60
+retries = 3
+
+[snapshot]
+raw_dir = "data/raw"
+# Every metric below is saved raw for England and each region on every fetch,
+# so later versions can use them. Only the target metric is forecast in v0.
+metrics = [
+    "influenza_healthcare_hospitalAdmissionRateByWeek",
+    "influenza_healthcare_ICUHDUadmissionRateByWeek",
+    "influenza_testing_positivityByWeek",
+]
+regions = [
+    "East Midlands",
+    "East of England",
+    "London",
+    "North East",
+    "North West",
+    "South East",
+    "South West",
+    "West Midlands",
+    "Yorkshire and Humber",
+]
+# Fail if the newest data week starts more than this many days before the fetch.
+max_data_age_days = 21
+# Known upstream problems that the checks tolerate. Anything not listed still fails.
+# Format: "geography|metric|age|week". Found 2026-12-03: the API returns two ICU/HDU
+# values (0.40 and 0.51) for England, week of 2018-01-01.
+allowed_duplicates = [
+    "England|influenza_healthcare_ICUHDUadmissionRateByWeek|all|2018-01-01",
+]
+
+[target]
+metric = "influenza_healthcare_hospitalAdmissionRateByWeek"
+england_ages = ["00-04", "05-14", "15-44", "45-54", "55-64", "65-74", "75-84", "85+", "all"]
+# Regions are only published for all ages.
+
+[forecast]
+model_version = "v0.1.0"
+forecast_dir = "data/forecasts"
+horizons = [1, 2, 3, 4]
+quantiles = [0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.975]
+# Rates can be zero, so models work on log(rate + log_offset).
+log_offset = 0.1
+# Seasons run July to June and are labelled by their start year.
+# 2020/21 and 2021/22 had almost no flu because of COVID-19 measures.
+excluded_seasons = [2020, 2021]
+# In-season window in season weeks (week 0 is the first Monday on or after 1 July).
+# Weeks 13 to 42 are roughly October to April.
+in_season_weeks = [13, 42]
+naive_samples = 5000
+seed = 20261203
+
+[lightgbm]
+# Native LightGBM parameters; objective, alpha and seed are set per quantile model.
+num_boost_round = 300
+learning_rate = 0.03
+num_leaves = 15
+min_data_in_leaf = 20
+bagging_fraction = 0.8
+bagging_freq = 1
+feature_fraction = 0.9
+# One thread: faster than many on data this small, and gives reproducible results.
+num_threads = 1
+deterministic = true
+
+[backtest]
+seasons = [2023, 2024, 2025]
+# Refit LightGBM every N forecast weeks (1 matches the live weekly retrain).
+refit_every_weeks = 1
+output_dir = "data/backtest"
+
+[score]
+scores_dir = "data/scores"
+track_record = "TRACK_RECORD.md"
