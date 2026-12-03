@@ -5,7 +5,7 @@ Live forecasts of the weekly influenza hospital admission rate per 100,000 in En
 right after each Thursday UKHSA release, before the weeks they forecast are published.
 Generated automatically by `flucast score`. Not an official UKHSA forecast.
 
-Forecast rounds so far: **0**.
+Forecast rounds so far: **1**.
 
 Two versions of the truth are scored:
 - **first published**: the value in the first UKHSA release that included that week.

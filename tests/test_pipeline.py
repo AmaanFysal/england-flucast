@@ -70,9 +70,9 @@ def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
     release2 = full.copy()
     release2.loc[release2["week"] == "2026-11-16", "value"] += 0.4  # a revision
 
-    take_snapshot(tmp_cfg, client=fake_api(release1), now=datetime(2026, 11, 26, 15, tzinfo=UTC))
-    run_forecast(tmp_cfg, today=datetime(2026, 11, 26, 15, tzinfo=UTC))
-    assert run_forecast(tmp_cfg, today=datetime(2026, 11, 26, 16, tzinfo=UTC)) is None  # same data week
+    take_snapshot(tmp_cfg, client=fake_api(release1), now=datetime(2026, 12, 3, 10, tzinfo=UTC))
+    run_forecast(tmp_cfg, today=datetime(2026, 12, 3, 10, tzinfo=UTC))
+    assert run_forecast(tmp_cfg, today=datetime(2026, 12, 3, 11, tzinfo=UTC)) is None  # same data week
 
     r = take_snapshot(tmp_cfg, client=fake_api(release2), now=datetime(2026, 12, 3, 15, tzinfo=UTC))
     assert r.is_new
@@ -90,3 +90,7 @@ def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
     assert set(first["target_week"]) == {"2026-11-23"}
     assert len(first) == 3 * 18
     assert "Forecast rounds so far: **2**" in text
+    # Both rounds share a forecast date but are stored and scored separately.
+    files = sorted(p.name for p in (tmp_path / "forecasts").glob("*.csv"))
+    assert files == ["2026-12-03_data-2026-11-16.csv", "2026-12-03_data-2026-11-23.csv"]
+    assert first["origin_week"].nunique() == 1

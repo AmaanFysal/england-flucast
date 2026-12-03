@@ -81,9 +81,8 @@ def run_forecast(cfg: dict | None = None, today: datetime | None = None, force: 
     out["value"] = out["value"].round(4)
     out = out[FORECAST_COLUMNS]
 
-    path = repo_path(fc["forecast_dir"]) / f"{today.date().isoformat()}.csv"
-    if path.exists() and not force:
-        raise FileExistsError(f"{path} exists but is for a different data week")
+    # One file per round: forecast date plus the newest data week it used.
+    path = repo_path(fc["forecast_dir"]) / f"{today.date().isoformat()}_data-{origin.date().isoformat()}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
     print(f"Wrote {len(out)} rows to {path} (data week {origin.date()})")
@@ -112,7 +111,7 @@ def run_scoring(cfg: dict | None = None) -> str:
 
 
 def track_record_text(forecasts: pd.DataFrame, results: dict[str, pd.DataFrame]) -> str:
-    n_dates = forecasts["forecast_date"].nunique() if not forecasts.empty else 0
+    n_rounds = forecasts["origin_week"].nunique() if not forecasts.empty else 0
     lines = [
         "# Track record",
         "",
@@ -121,7 +120,7 @@ def track_record_text(forecasts: pd.DataFrame, results: dict[str, pd.DataFrame])
         "right after each Thursday UKHSA release, before the weeks they forecast are published.",
         "Generated automatically by `flucast score`. Not an official UKHSA forecast.",
         "",
-        f"Forecast rounds so far: **{n_dates}**.",
+        f"Forecast rounds so far: **{n_rounds}**.",
         "",
         "Two versions of the truth are scored:",
         "- **first published**: the value in the first UKHSA release that included that week.",
@@ -141,7 +140,7 @@ def track_record_text(forecasts: pd.DataFrame, results: dict[str, pd.DataFrame])
             lines += ["No forecasts can be scored yet.", ""]
             continue
         lines += [
-            f"Scored forecasts: {s['forecast_date'].nunique()} rounds, {len(s)} series-horizon pairs.",
+            f"Scored forecasts: {s['origin_week'].nunique()} rounds, {len(s)} series-horizon pairs.",
             "",
             summarise(s, ["model", "horizon"]).to_markdown(index=False, floatfmt=".3f"),
             "",

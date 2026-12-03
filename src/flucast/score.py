@@ -11,7 +11,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-KEY = ["model", "forecast_date", "series_id", "horizon", "target_week"]
+# A forecast round is identified by its newest data week (origin_week); live rounds
+# also carry forecast_date. Backtests have only forecast_date (equal to the origin).
+KEY = ["model", "forecast_date", "origin_week", "series_id", "horizon", "target_week"]
 
 
 def pinball(q: np.ndarray, value: np.ndarray, y: np.ndarray) -> np.ndarray:
@@ -57,7 +59,7 @@ def summarise(scores: pd.DataFrame, by: list[str], baseline: str = "naive") -> p
     Relative WIS only uses (series, origin, horizon) cases that the baseline also forecast,
     so models are compared on identical targets. Below 1 means better than the baseline.
     """
-    match = ["forecast_date", "series_id", "horizon", "target_week"]
+    match = [k for k in KEY if k != "model" and k in scores.columns]
     base = scores[scores["model"] == baseline][match + ["wis", "log_wis"]].rename(
         columns={"wis": "base_wis", "log_wis": "base_log_wis"}
     )
