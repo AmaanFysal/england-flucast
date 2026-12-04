@@ -110,18 +110,22 @@ class LightGBMModel:
     """Gradient boosting on the log change, one quantile regression per quantile level.
 
     Pooled across all series and horizons, with lag, growth and season-timing features.
+    `exclude_recent_weeks` (used by `lightgbm_v2`) leaves out training rows whose target week
+    is among the newest weeks, because UKHSA later revises those values upwards.
     """
 
-    name = "lightgbm"
-
-    def __init__(self, cfg: dict):
+    def __init__(self, cfg: dict, name: str = "lightgbm", exclude_recent_weeks: int = 0):
         self.cfg = cfg
+        self.name = name
+        self.exclude_recent_weeks = exclude_recent_weeks
         self.models: dict[float, lgb.Booster] = {}
 
     def fit(self, target: pd.DataFrame, cutoff: pd.Timestamp) -> None:
         fc = self.cfg["forecast"]
         frame = make_frame(target[target["week"] <= cutoff], fc["horizons"], self.cfg)
         train = training_rows(frame, self.cfg)
+        if self.exclude_recent_weeks:
+            train = train[train["target_week"] <= cutoff - pd.Timedelta(weeks=self.exclude_recent_weeks)]
         if len(train) < MIN_TRAINING_ROWS:
             raise ValueError(f"only {len(train)} training rows before {cutoff.date()}")
         params = dict(self.cfg["lightgbm"])
@@ -149,4 +153,9 @@ class LightGBMModel:
 
 
 def all_models(cfg: dict) -> list[NaiveModel | SeasonalModel | LightGBMModel]:
-    return [NaiveModel(cfg), SeasonalModel(cfg), LightGBMModel(cfg)]
+    return [
+        NaiveModel(cfg),
+        SeasonalModel(cfg),
+        LightGBMModel(cfg),
+        LightGBMModel(cfg, name="lightgbm_v2", exclude_recent_weeks=cfg["lightgbm_v2"]["exclude_recent_label_weeks"]),
+    ]

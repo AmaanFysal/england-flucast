@@ -1,7 +1,9 @@
 [project]
 name = "flucast"
-version = "0.1.0"
+version = "0.2.0"
 description = "Weekly probabilistic forecasts of influenza hospital admissions in England"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "AmaanFysal", email = "94856278+AmaanFysal@users.noreply.github.com" }
 ]

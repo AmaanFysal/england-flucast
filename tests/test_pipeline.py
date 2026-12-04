@@ -11,6 +11,7 @@ from flucast.features import complete_weeks, series_categories
 from flucast.fetch import take_snapshot
 from flucast.pipeline import load_forecasts, run_forecast, run_scoring
 from flucast.plot import plot_round
+from flucast.report import forecast_report
 
 
 def fake_api(target: pd.DataFrame) -> httpx.Client:
@@ -71,16 +72,16 @@ def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
 
     forecasts = load_forecasts(tmp_cfg)
     assert set(forecasts["origin_week"].dt.strftime("%Y-%m-%d")) == {"2026-11-16", "2026-11-23"}
-    assert set(forecasts["model"]) == {"naive", "seasonal", "lightgbm"}
+    assert set(forecasts["model"]) == {"naive", "seasonal", "lightgbm", "lightgbm_v2"}
     assert (forecasts["model_version"] == tmp_cfg["forecast"]["model_version"]).all()
 
     text = run_scoring(tmp_cfg)
     first = pd.read_csv(tmp_path / "scores" / "scores_first_published.csv")
-    # Only the first round's 1-week-ahead forecasts (target week 2026-11-23) can be scored yet.
+    # Only the first round's 1-week-ahead forecasts (target week 2026-11-23) are scorable.
     assert set(first["horizon"]) == {1}
     assert set(first["target_week"]) == {"2026-11-23"}
-    assert len(first) == 3 * 18
-    assert "Forecast rounds so far: **2**" in text
+    assert len(first) == 4 * 18
+    assert "Forecast rounds: **2**" in text
     # Both rounds share a forecast date but are stored and scored separately.
     files = sorted(p.name for p in (tmp_path / "forecasts").glob("*.csv"))
     assert files == ["2026-12-03_data-2026-11-16.csv", "2026-12-03_data-2026-11-23.csv"]
@@ -103,3 +104,8 @@ def test_region_behind_is_skipped_not_fatal(tmp_cfg, synthetic_target, tmp_path)
     latest = forecasts[forecasts["model"] == "lightgbm"]
     plot_round(complete_weeks(release), latest, series_categories(tmp_cfg), tmp_path / "chart.png")
     assert (tmp_path / "chart.png").exists()
+
+    # The written report lists London as not forecast and converts rates to admissions.
+    text = forecast_report(release, latest, tmp_cfg)
+    assert "| London | no data | not forecast this week |" in text
+    assert "| 1 week ahead |" in text

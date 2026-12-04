@@ -11,7 +11,7 @@ retries = 3
 [snapshot]
 raw_dir = "data/raw"
 # Every metric below is saved raw for England and each region on every fetch,
-# so later versions can use them. Only the target metric is forecast in v0.
+# for future use. Only the admission rate is forecast.
 metrics = [
     "influenza_healthcare_hospitalAdmissionRateByWeek",
     "influenza_healthcare_ICUHDUadmissionRateByWeek",
@@ -47,7 +47,7 @@ england_ages = ["00-04", "05-14", "15-44", "45-54", "55-64", "65-74", "75-84", "
 # Regions are only published for all ages.
 
 [forecast]
-model_version = "v0.1.0"
+model_version = "v0.2.0"
 forecast_dir = "data/forecasts"
 horizons = [1, 2, 3, 4]
 quantiles = [0.025, 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95, 0.975]
@@ -75,6 +75,12 @@ feature_fraction = 0.9
 num_threads = 1
 deterministic = true
 
+[lightgbm_v2]
+# A second LightGBM model, run alongside `lightgbm` so the two can be compared live.
+# Same parameters as [lightgbm], but training leaves out rows whose target is one of the
+# newest weeks, which UKHSA later revises upwards.
+exclude_recent_label_weeks = 2
+
 [backtest]
 seasons = [2023, 2024, 2025]
 # Refit LightGBM every N forecast weeks (1 matches the live weekly retrain).
@@ -84,3 +90,30 @@ output_dir = "data/backtest"
 [score]
 scores_dir = "data/scores"
 track_record = "TRACK_RECORD.md"
+
+[report]
+# Model shown in reports/forecast_latest.png and reports/forecast_latest.md.
+model = "lightgbm"
+# Population used to turn a rate per 100,000 into a number of admissions (approximate).
+# ONS mid-2025 population estimates (Nomis dataset NM_2002_1), England and its regions.
+population_source = "ONS mid-2025 population estimates"
+
+[report.population]
+"England|00-04" = 3003917
+"England|05-14" = 6826086
+"England|15-44" = 23002154
+"England|45-54" = 7244587
+"England|55-64" = 7523677
+"England|65-74" = 5628630
+"England|75-84" = 4086518
+"England|85+" = 1519243
+"England|all" = 58834812
+"East Midlands|all" = 5085641
+"East of England|all" = 6613801
+"London|all" = 9122909
+"North East|all" = 2762746
+"North West|all" = 7772854
+"South East|all" = 9691844
+"South West|all" = 5906997
+"West Midlands|all" = 6205854
+"Yorkshire and Humber|all" = 5672166

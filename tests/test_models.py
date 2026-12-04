@@ -8,6 +8,13 @@ from flucast.models import LightGBMModel, NaiveModel, SeasonalModel
 ORIGIN = pd.Timestamp("2025-12-01")
 
 
+def lightgbm_v2(cfg):
+    return LightGBMModel(cfg, name="lightgbm_v2", exclude_recent_weeks=2)
+
+
+MODELS = [NaiveModel, SeasonalModel, LightGBMModel, lightgbm_v2]
+
+
 def test_labels_align_with_future_values(cfg, synthetic_target):
     frame = make_frame(synthetic_target, [1, 3], cfg)
     off = cfg["forecast"]["log_offset"]
@@ -21,7 +28,7 @@ def test_labels_align_with_future_values(cfg, synthetic_target):
         )
 
 
-@pytest.mark.parametrize("model_cls", [NaiveModel, SeasonalModel, LightGBMModel])
+@pytest.mark.parametrize("model_cls", MODELS)
 def test_models_ignore_data_after_origin(cfg, synthetic_target, model_cls):
     """Changing values after the origin must not change the forecast."""
     altered = synthetic_target.copy()
@@ -36,7 +43,7 @@ def test_models_ignore_data_after_origin(cfg, synthetic_target, model_cls):
     pd.testing.assert_frame_equal(outputs[0], outputs[1])
 
 
-@pytest.mark.parametrize("model_cls", [NaiveModel, SeasonalModel, LightGBMModel])
+@pytest.mark.parametrize("model_cls", MODELS)
 def test_quantiles_are_ordered_and_non_negative(cfg, synthetic_target, model_cls):
     m = model_cls(cfg)
     m.fit(synthetic_target, ORIGIN)
@@ -58,3 +65,17 @@ def test_series_missing_origin_week_is_skipped(cfg, synthetic_target):
     t = synthetic_target[~((synthetic_target["series_id"] == "London|all") & (synthetic_target["week"] == ORIGIN))]
     out = NaiveModel(cfg).predict(t, ORIGIN, [1])
     assert "London|all" not in set(out["series_id"])
+
+
+def test_v2_does_not_train_on_newest_two_weeks(cfg, synthetic_target):
+    """Changing the two newest weeks changes lightgbm's fitted trees but not lightgbm_v2's."""
+    altered = synthetic_target.copy()
+    newest = altered["week"].between(ORIGIN - pd.Timedelta(weeks=1), ORIGIN)
+    altered.loc[newest, "value"] *= 3
+
+    def trees(model, target):
+        model.fit(target, ORIGIN)
+        return model.models[0.5].model_to_string()
+
+    assert trees(lightgbm_v2(cfg), synthetic_target) == trees(lightgbm_v2(cfg), altered)
+    assert trees(LightGBMModel(cfg), synthetic_target) != trees(LightGBMModel(cfg), altered)

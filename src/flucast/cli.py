@@ -17,8 +17,9 @@ def main() -> None:
     )
     sub.add_parser("score", help="score live forecasts and rewrite TRACK_RECORD.md")
     sub.add_parser("plot", help="chart the latest forecast")
+    sub.add_parser("report", help="write reports/forecast_latest.md for the latest forecast")
     sub.add_parser("backtest", help="rolling-origin backtest over past seasons")
-    sub.add_parser("weekly", help="snapshot; if there is new data, forecast, plot and score")
+    sub.add_parser("weekly", help="snapshot, then forecast, chart, report and score")
     args = parser.parse_args()
     cfg = load_config()
 
@@ -38,6 +39,8 @@ def main() -> None:
             print(pipeline.run_scoring(cfg))
         case "plot":
             print(pipeline.run_plot(cfg))
+        case "report":
+            print(pipeline.run_report(cfg))
         case "backtest":
             backtest.main(cfg)
         case "weekly":

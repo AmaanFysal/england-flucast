@@ -34,12 +34,13 @@ jobs:
         run: |
           bash .github/scripts/commit-and-push.sh "data: UKHSA release snapshot ($(date -u +%Y-%m-%d))" data/raw
 
-      - name: Forecast, chart and score
+      - name: Forecast, chart, report and score
         run: |
           uv run flucast forecast
           uv run flucast plot
+          uv run flucast report
           uv run flucast score
-      - name: Commit forecast and scores
+      - name: Commit forecast, report and scores
         run: >-
           bash .github/scripts/commit-and-push.sh "data: forecast and scores ($(date -u +%Y-%m-%d))"
           data/forecasts data/scores reports TRACK_RECORD.md
