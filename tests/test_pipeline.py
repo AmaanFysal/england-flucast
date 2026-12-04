@@ -9,7 +9,7 @@ import pandas as pd
 
 from flucast.features import complete_weeks, series_categories
 from flucast.fetch import take_snapshot
-from flucast.pipeline import load_forecasts, run_forecast, run_scoring
+from flucast.pipeline import SCORE_DECIMALS, load_forecasts, run_forecast, run_scoring
 from flucast.plot import plot_round
 from flucast.report import forecast_report
 
@@ -81,6 +81,8 @@ def test_two_weekly_rounds(tmp_cfg, synthetic_target, tmp_path):
     assert set(first["horizon"]) == {1}
     assert set(first["target_week"]) == {"2026-11-23"}
     assert len(first) == 4 * 18
+    floats = first.select_dtypes("float")
+    assert (floats == floats.round(SCORE_DECIMALS)).all().all()
     assert "Forecast rounds: **2**" in text
     # Both rounds share a forecast date but are stored and scored separately.
     files = sorted(p.name for p in (tmp_path / "forecasts").glob("*.csv"))

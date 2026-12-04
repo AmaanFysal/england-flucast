@@ -30,6 +30,7 @@ FORECAST_COLUMNS = [
 ]
 PLOT_PATH = "reports/forecast_latest.png"
 REPORT_PATH = "reports/forecast_latest.md"
+SCORE_DECIMALS = 6
 
 
 @dataclass(frozen=True)
@@ -137,7 +138,10 @@ def run_scoring(cfg: dict) -> str:
     scores_dir = repo_path(cfg["score"]["scores_dir"])
     scores_dir.mkdir(parents=True, exist_ok=True)
     for name, s in scores.items():
-        s.to_csv(scores_dir / f"scores_{name}.csv", index=False)
+        # Rounded so that rescoring on a different machine, where floating-point results can
+        # differ in the last digits, rewrites identical files.
+        floats = s.select_dtypes("float").columns
+        s.assign(**s[floats].round(SCORE_DECIMALS)).to_csv(scores_dir / f"scores_{name}.csv", index=False)
 
     text = track_record_text(forecasts, scores)
     repo_path(cfg["score"]["track_record"]).write_text(text)
