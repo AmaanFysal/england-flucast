@@ -21,7 +21,7 @@ every forecast can be traced to the data it was made from and checked against th
 | [Latest forecast](reports/forecast_latest.md) | Rates and estimated admissions by age group and region |
 | [Track record](TRACK_RECORD.md) | Live forecasts scored against first-published and revised values |
 | [Backtest](reports/backtest.md) | Rolling-origin evaluation over 2023/24 to 2025/26 |
-| [Paper](docs/paper/FluCast_Paper.pdf) | System design and evaluation ([10.5281/zenodo.24784293](https://doi.org/10.5281/zenodo.24784293)) |
+| [Paper](docs/paper/FluCast_Paper.pdf) | System design and evaluation of v0.1.0 ([10.5281/zenodo.24784293](https://doi.org/10.5281/zenodo.24784293)) |
 
 Not an official UKHSA forecast.
 
