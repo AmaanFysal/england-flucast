@@ -1,0 +1,592 @@
+{
+  "snapshot_id": "2026-12-10T191236Z",
+  "fetched_at": "2026-12-10T19:12:36.319776+00:00",
+  "content_sha256": "6244196a419831e4f9d8478491f145dc97318263f0ab52fd07096997ce11f353",
+  "files": [
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "e8bf725d906b1bcae3f8434ac243ea26c83469666b90721baf9da689cb969447",
+      "bytes": 144509
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-002.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=2&page_size=365",
+      "sha256": "20de7a146c4997fe774220857398b5d974283eee20f554ff20e6cf10bf639967",
+      "bytes": 144853
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-003.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=3&page_size=365",
+      "sha256": "1885fd66ab15b4c70375553d80f5f749621bde949c6d61196f850e92557a4e02",
+      "bytes": 145178
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-004.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=4&page_size=365",
+      "sha256": "0bde58fc4b4d76d4f7bc38384af54480d0bd13566270fe511dfa8c571810870b",
+      "bytes": 145253
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-005.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=5&page_size=365",
+      "sha256": "e798c8f60dc8ecfd79ab92b0b9f6e96e1a5e274ac2e9110f657d8b21eee17c65",
+      "bytes": 145133
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-006.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=6&page_size=365",
+      "sha256": "8b22eabb473894d10ca9d56406e33b7922c1d34e6aaec857055ef6c7d169a4d8",
+      "bytes": 145066
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-007.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=7&page_size=365",
+      "sha256": "f26a4bada64ab6a68d4f3ab8e70f60f4fcb76124dacdbfa7a06956014ba4de3f",
+      "bytes": 145273
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-008.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=8&page_size=365",
+      "sha256": "30c1f14be79787d90b09cf4ee04c8a5469a02ccd40518250c871ccdc9db9f527",
+      "bytes": 145230
+    },
+    {
+      "path": "England/influenza_healthcare_hospitalAdmissionRateByWeek/page-009.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page=9&page_size=365",
+      "sha256": "36ce17b96dda69a27c716befa67efd7dfab02fca7f070047ab47132fdfde7e82",
+      "bytes": 126007
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "faf9172b4a4818708c1fd7b40397e01824309500a2bd08b94aea8f7233119898",
+      "bytes": 143740
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-002.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=2&page_size=365",
+      "sha256": "7dd1729660470a11ceda76a332e4c16d888e0b6a1b092a254c733301dc01cc4f",
+      "bytes": 144100
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-003.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=3&page_size=365",
+      "sha256": "2d577bace011a17abe2dd4819bc58ce8334d733aa2e940f37cb19901c3dbc4a9",
+      "bytes": 144342
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-004.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=4&page_size=365",
+      "sha256": "f8ab21addd3787df1d1ac47943c7757ec89ef165e8b9ed1c951b4304170bdc59",
+      "bytes": 144442
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-005.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=5&page_size=365",
+      "sha256": "4d6c0053c202ef88f1f1f924e2e5af9641be5626a53d7f9dd19942d080fc05bd",
+      "bytes": 144312
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-006.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=6&page_size=365",
+      "sha256": "c46f0fa6ab27e4ad38be279466018598b283539139f0ad6a9049a45fd5fab8cf",
+      "bytes": 144222
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-007.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=7&page_size=365",
+      "sha256": "a14626f9f729c288f94d37d3743dbe99e6c2f25876f3916bf847482d755e8b52",
+      "bytes": 144423
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-008.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=8&page_size=365",
+      "sha256": "425a513f3790e94478a28ff58f979d3f6ceba84dd64155a4df095397bad62959",
+      "bytes": 144379
+    },
+    {
+      "path": "England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-009.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page=9&page_size=365",
+      "sha256": "2023aab9927651ba433e16c7e292e42262c362f1d965860cc0858bc6b976cadc",
+      "bytes": 125664
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "383d84730166a493fb5668865bdccdc1c191df1aec42a948384f631781e97175",
+      "bytes": 138834
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "0687c52856b035b9eb303ebd1b7ece618786f55fac6e2dc45b6156b9e82ff674",
+      "bytes": 139016
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-003.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=3&page_size=365",
+      "sha256": "648b99e43a94446feb10359e6d180a187c7edaab0257335acd770f8ce77783c4",
+      "bytes": 138944
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-004.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=4&page_size=365",
+      "sha256": "09a490ba3c68b43cde4f6df957af3000f4c7e816ed11ad561488833e0a3f61a4",
+      "bytes": 138684
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-005.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=5&page_size=365",
+      "sha256": "d62d3ace662c110fe2c2244ac3a6e077aac69d816a67c044368c9919194d5d5a",
+      "bytes": 138891
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-006.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=6&page_size=365",
+      "sha256": "d7c86c38dc4fd7cb1d713acb221b06436629a6f424733e63164fcf4fb2e4a455",
+      "bytes": 138972
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-007.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=7&page_size=365",
+      "sha256": "98a35b43decc6d413bdcd2ed3be7d4dc97a6d749645b0fdb0c665420ab4f2a86",
+      "bytes": 138755
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-008.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=8&page_size=365",
+      "sha256": "d538825edf730672f94ba7d1d0f50f47efb6a217fb2da82c21180c8015cdd57f",
+      "bytes": 138995
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-009.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=9&page_size=365",
+      "sha256": "454f5db89a2540da77f69b15012a74e615c32da047d33eaa13d2e6cf618e4f18",
+      "bytes": 138939
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-010.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=10&page_size=365",
+      "sha256": "92300ffccacbfad08c68d6b71ac616c1d4b89263ae5a39299d95f4520a6b1308",
+      "bytes": 139056
+    },
+    {
+      "path": "England/influenza_testing_positivityByWeek/page-011.json.gz",
+      "geography_type": "Nation",
+      "geography": "England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/Nation/geographies/England/metrics/influenza_testing_positivityByWeek?page=11&page_size=365",
+      "sha256": "43a01aa7c078cbfedb68f824dfb61cf62045c4e38f4eb1f47a2313750e7d2e34",
+      "bytes": 131576
+    },
+    {
+      "path": "East_Midlands/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East Midlands",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20Midlands/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "6903fcbe25f544686d52a9dac2dfe6f44e94201f343a50424d07568fcea1e5d4",
+      "bytes": 95669
+    },
+    {
+      "path": "East_Midlands/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East Midlands",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20Midlands/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "9898b6e2ebdaae781d3aacd10d7bb176776942b339f36e4de2f9bbae0f23e75c",
+      "bytes": 130663
+    },
+    {
+      "path": "East_Midlands/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East Midlands",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20Midlands/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "6ac85d82bc9dc6ea0da1b7f33771d8c61576595cc22a81aa14aa3b52c8a03fbd",
+      "bytes": 142571
+    },
+    {
+      "path": "East_Midlands/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East Midlands",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20Midlands/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "32fa5e0e4a3ed40a14f74ca47083f2b08395ece1b0b42234b64aab1894d9595a",
+      "bytes": 49809
+    },
+    {
+      "path": "East_of_England/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East of England",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20of%20England/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "ae1c379ae5dc6e938328f55db9752033c7b235d8396839af55c2ef4ecc4fc812",
+      "bytes": 124316
+    },
+    {
+      "path": "East_of_England/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East of England",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20of%20England/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "99ddc90d625b9d418a2182cf2b7495d6cfdeeca4a208cdbd44231c6b499205d0",
+      "bytes": 131364
+    },
+    {
+      "path": "East_of_England/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East of England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20of%20England/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "dc2781b7cf97928c8b1af00f7e0c42948ab27d457543493d6012a09caae8bb5a",
+      "bytes": 143313
+    },
+    {
+      "path": "East_of_England/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "East of England",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/East%20of%20England/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "bc46896bf9e81c972cc79400f8b6164596de073bf3e790f91655b3b30dd458b2",
+      "bytes": 50089
+    },
+    {
+      "path": "London/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "London",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/London/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "9b1027c471469f05b435534cbb69a24d4fbb2659bcd559d21193f3ec41dc399b",
+      "bytes": 120017
+    },
+    {
+      "path": "London/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "London",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/London/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "5308d87cd3555b2081fd884f0ea63585e250b59008f762427daa32ad2bb54533",
+      "bytes": 128500
+    },
+    {
+      "path": "London/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "London",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/London/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "2b0a4218f1dbb3f7f494de5a360bd5be0c362a86349baeda927fd4dad66a62a1",
+      "bytes": 140023
+    },
+    {
+      "path": "London/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "London",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/London/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "3af6b6ad0edf0d73d79f36ef73e0f55f40c436b62306cd69f6766ef7fa72ca22",
+      "bytes": 48881
+    },
+    {
+      "path": "North_East/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North East",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20East/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "d37ec634a873466a1fbd07aa5d06d23f692abccaaf112beb5df0b1c12887a436",
+      "bytes": 117552
+    },
+    {
+      "path": "North_East/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North East",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20East/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "3cc245d7779931c89d5dd713e61c0908cf8403e641bec418d3e0d3ed3294de73",
+      "bytes": 129307
+    },
+    {
+      "path": "North_East/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North East",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20East/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "5469e0d644b7fe70152f9a61ed981e13d16d01ad275a785f5319f4da7cf3caa5",
+      "bytes": 141411
+    },
+    {
+      "path": "North_East/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North East",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20East/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "9c0a47cf8673269d2830ceac2102e47848e823a0de6afe8a9c792d376208c646",
+      "bytes": 49433
+    },
+    {
+      "path": "North_West/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North West",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20West/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "67551a6e60eb68afb221f5cbc349b19841639d0dcc406ab316afe8d61da3e525",
+      "bytes": 122402
+    },
+    {
+      "path": "North_West/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North West",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20West/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "2064454de3d05897b3b6a33849a6535921d5fd141e0561ec121d22e6805fd788",
+      "bytes": 129763
+    },
+    {
+      "path": "North_West/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North West",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20West/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "d4cce6cd58f466fb584945217985d9fb9591437024f1e29e15e546dbf08c46e1",
+      "bytes": 141508
+    },
+    {
+      "path": "North_West/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "North West",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/North%20West/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "f67c1ee65e6bac2f9e799a4ee3d83bd7a2145def241acd19563cd4f727942ac4",
+      "bytes": 49448
+    },
+    {
+      "path": "South_East/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South East",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20East/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "e70b0efd118605955c21e7874e6b6ac14267a1c63af6aa748dd27f945f935320",
+      "bytes": 111477
+    },
+    {
+      "path": "South_East/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South East",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20East/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "7a98723728c900e39f32618e76f2b975e116a85c021fc99551193b252505edcf",
+      "bytes": 129751
+    },
+    {
+      "path": "South_East/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South East",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20East/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "c8d28e0ad16333e56dc9a6c5a3f78fcf1495bfd4406bb8f28a899dd02620f210",
+      "bytes": 141471
+    },
+    {
+      "path": "South_East/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South East",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20East/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "61df6aa9eb802285def5fc6286c4350872a9d58a0c365bb5d1c08224dce1ed38",
+      "bytes": 49424
+    },
+    {
+      "path": "South_West/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South West",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20West/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "c4803bdb3bf59be995d3950dcedbc7d6175ac0a3dcc8cb5fda787f63bd3f3450",
+      "bytes": 122360
+    },
+    {
+      "path": "South_West/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South West",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20West/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "860eee32902ece05b3fa3a718bc8e7b2cbc1ebc62f7a7f5f46a019029212a7e7",
+      "bytes": 129740
+    },
+    {
+      "path": "South_West/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South West",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20West/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "f78982c61d74d448560b0301ec3684a2fbb605e0b79fc8bdce5e2281a808147a",
+      "bytes": 141495
+    },
+    {
+      "path": "South_West/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "South West",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/South%20West/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "6fa9ab88d41b47ed6d6bed00a18a21f5a89fc34953e628348321d645e4270425",
+      "bytes": 49441
+    },
+    {
+      "path": "West_Midlands/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "West Midlands",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/West%20Midlands/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "1bf74882a575488793433cc131720bcc13d4f51fe042ab34f5b26ae399c28514",
+      "bytes": 27710
+    },
+    {
+      "path": "West_Midlands/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "West Midlands",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/West%20Midlands/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "6cc8b84d6fab834f72ab994ee0a12985542649c38263b07745303688aba7c089",
+      "bytes": 130713
+    },
+    {
+      "path": "West_Midlands/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "West Midlands",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/West%20Midlands/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "28605c7b9dbff42902e551005da9c797fda86fe2e3fc0b79d42a15a88c25e9d6",
+      "bytes": 142584
+    },
+    {
+      "path": "West_Midlands/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "West Midlands",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/West%20Midlands/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "3519d978689fcbbaa968430b3ee1429facafbf8b57f84503a25394119cc8349b",
+      "bytes": 49825
+    },
+    {
+      "path": "Yorkshire_and_Humber/influenza_healthcare_hospitalAdmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "Yorkshire and Humber",
+      "metric": "influenza_healthcare_hospitalAdmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/Yorkshire%20and%20Humber/metrics/influenza_healthcare_hospitalAdmissionRateByWeek?page_size=365",
+      "sha256": "f650bb070a2497208a75eb4ae58db1a0a4bc74aca0fdfdb572c19e9f43a1d0a4",
+      "bytes": 81175
+    },
+    {
+      "path": "Yorkshire_and_Humber/influenza_healthcare_ICUHDUadmissionRateByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "Yorkshire and Humber",
+      "metric": "influenza_healthcare_ICUHDUadmissionRateByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/Yorkshire%20and%20Humber/metrics/influenza_healthcare_ICUHDUadmissionRateByWeek?page_size=365",
+      "sha256": "aaacf22e9c7ed7706ad579f67689dd57752f36244d6660613b7994dc79ed6506",
+      "bytes": 132977
+    },
+    {
+      "path": "Yorkshire_and_Humber/influenza_testing_positivityByWeek/page-001.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "Yorkshire and Humber",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/Yorkshire%20and%20Humber/metrics/influenza_testing_positivityByWeek?page_size=365",
+      "sha256": "6779ed528ca62d48289992b7314a35b0a6dfd19a1e66d491785bce6660d49a52",
+      "bytes": 145138
+    },
+    {
+      "path": "Yorkshire_and_Humber/influenza_testing_positivityByWeek/page-002.json.gz",
+      "geography_type": "UKHSA Region",
+      "geography": "Yorkshire and Humber",
+      "metric": "influenza_testing_positivityByWeek",
+      "url": "https://api.ukhsa-dashboard.data.gov.uk/themes/infectious_disease/sub_themes/respiratory/topics/Influenza/geography_types/UKHSA%20Region/geographies/Yorkshire%20and%20Humber/metrics/influenza_testing_positivityByWeek?page=2&page_size=365",
+      "sha256": "5aa80b53748bd3f1223ba8a4994eff43991be395fe5e06a74d54984e1a6263ba",
+      "bytes": 50685
+    }
+  ]
+}
